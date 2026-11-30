@@ -1117,7 +1117,7 @@ table:has(tr[data-dvo]) thead tr>:last-child{background:inherit}
 .ent-fv b{font-size:17px;font-weight:800;color:var(--ink)}
 .ent-fv small{font-size:11.5px;color:var(--muted)}
 .ent-fv .var{background:#FFF3E0}.ent-fv .var b{color:#7A4100}
-.ent-fvt{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
+.ent-fvt{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}.ent-ctl{display:flex;flex-direction:column;margin-top:8px}.ent-cl{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.ent-cl:first-child{border-top:0}.ent-cl span small{display:block;color:var(--muted);font-size:12px}.ent-cl b{font-weight:900;white-space:nowrap}.ent-cl.tot{border-top:2px solid var(--ink);font-size:16px}.ent-cl.tot b{font-size:20px}.ent-ctg{margin-top:12px;display:flex;flex-direction:column;gap:4px}.ent-ctg label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:13px;color:var(--ink-2)}.ent-ctg .ein{width:140px}
 .ent-fvt b{font-size:18px}
 
 .ent-rs{display:block;font-size:11px;font-weight:500;color:var(--muted)}
@@ -5099,10 +5099,10 @@ function dvOut(){dvWbar();{const b=document.getElementById("dv-ech");if(b&&!b.co
   <div class="card"><h3>Synthèse interne <small>jamais sur le devis</small></h3><div class="kpi2">
     <div><span class="lb">Matériaux (achat)</span><span class="big">${eur(k.mat)}</span></div>
     <div><span class="lb">Main-d'œuvre</span><span class="big">${nf(k.h,1)} h</span><span class="sm">${nf(k.jours,1)} jours-homme · vendue ${eur(k.mo)}</span></div>
-    <div><span class="lb">Coût de revient</span><span class="big">${eur(k.cout)}</span><span class="sm">MO à ${eur2(k.cr)}/h</span></div>
+    <div><span class="lb">Coût de revient</span><span class="big">${eur(k.cout)}</span><span class="sm">MO à ${eur2(k.cr)}/h (référence)</span></div>
     <div><span class="lb">Marge</span><span class="big">${eur(k.marge)}</span><span class="sm">${k.mPct==null?"—":Math.round(k.mPct*100)+" % du HT"} ${mBadge(k.mPct)}</span></div></div>
     ${FA&&d.num?"":`<label class="dv-allmg">Appliquer une marge de <input type="number" step="0.5" min="0" max="89" data-dvallmg placeholder="${k.mPct==null?"25":Math.round(k.mPct*100)}" aria-label="Marge à appliquer à tout le devis"> % à toutes les lignes <span class="sm">(Entrée pour valider)</span></label>`}
-    ${k.mPct!=null&&k.mPct<MARGE_MIN()&&k.ht>0?`<p class="alertbox" style="background:var(--danger-bg);color:var(--danger)">Marge de ${Math.round(k.mPct*100)} % : sous le minimum de ${Math.round(MARGE_MIN()*100)} %. Vérifiez la remise et les prix saisis à la main.</p>`:`<p class="hint">Cible 25 à 30 % · minimum ${Math.round(MARGE_MIN()*100)} %.</p>`}</div>
+    ${(()=>{const rt=k.h>0?(k.ht-num(k.mat)*ouvCoef())/k.h:null;return rt!=null&&rt<ouvPlancher()-0.005&&k.ht>0?`<p class="alertbox" style="background:var(--danger-bg);color:var(--danger)">Main-d'œuvre vendue ${eur2(rt)} / h en moyenne : sous le plancher de ${eur2(ouvPlancher())} / h (${eur(ouvPlancher()*8)} la journée). Tarif normal : ${eur2(ouvTaux())} / h.</p>`:""})()}${k.mPct!=null&&k.mPct<MARGE_MIN()&&k.ht>0?`<p class="alertbox" style="background:var(--danger-bg);color:var(--danger)">Marge de ${Math.round(k.mPct*100)} % : sous le minimum de ${Math.round(MARGE_MIN()*100)} %. Vérifiez la remise et les prix saisis à la main.</p>`:`<p class="hint">Cible 25 à 30 % · minimum ${Math.round(MARGE_MIN()*100)} % · main-d'œuvre à ${eur2(ouvTaux())} / h, plancher ${eur2(ouvPlancher())} / h.</p>`}</div>
   ${FA?"":`<div class="card"><h3>Matériaux à commander <small>${cmd.length} fournisseur${cmd.length>1?"s":""}</small></h3>
     ${cmd.length?cmd.map(g=>`<details><summary>${esc(g.f)} · ${g.items.length} article${g.items.length>1?"s":""} · ${eur(g.tot)} HT</summary>${g.items.map(x=>`<div class="oline"><span>${esc(x.des)}<small>${x.pu==null?"sans prix":eur2(x.pu)+" / "+esc(x.u)}</small></span><b>${nf(Math.ceil(x.q*100)/100,2)} ${esc(x.u)}</b></div>`).join("")}<button type="button" class="btn" data-dvcopy="${esc(g.f)}" style="margin-top:8px">Copier la liste</button></details>`).join(""):'<p class="hint">Ajoutez des ouvrages pour obtenir la liste des matériaux par fournisseur.</p>'}</div>`}`;
   if(conf){if(FA)conf.textContent=`${d.client&&d.client.nom||""}${d.devisNum?" · devis "+d.devisNum:""}${d.type!=="avoir"?" · échéance "+dvFr(faDue(d)):""}`;else{const e=new Date(d.date||TODAY);e.setDate(e.getDate()+num(d.validite||30));conf.textContent=`${esc(d.client&&d.client.nom||"")}${d.objet?" · "+d.objet:""} · valable jusqu'au ${e.toLocaleDateString("fr-FR")}`}}
@@ -5760,8 +5760,14 @@ const MARGE_MIN=()=>typeof S.cfg.margeMin==="number"?S.cfg.margeMin:0.18,MARGE_C
 function mBadge(p){if(p==null)return"";const c=p<MARGE_MIN()?"red":p<MARGE_CIBLE?"amber":"green",t=p<MARGE_MIN()?"Sous le minimum":p<MARGE_CIBLE?"Correcte":"Dans la cible";return`<span class="pill s-${c}">${t}</span>`}
 const ouvCoef=()=>typeof S.cfg.coefMat==="number"&&S.cfg.coefMat>0?S.cfg.coefMat:1.43;
 const ouvTvAuto=()=>{const r=S.ent?entCalc(S.ent):null;return r&&r.tv!=null?r.tv:null};
-const ouvTaux=()=>typeof S.cfg.tauxVente==="number"&&S.cfg.tauxVente>0?S.cfg.tauxVente:ouvTvAuto();
-const ouvCr=()=>{const r=S.ent?entCalc(S.ent):null;return r?r.cr:null};
+/* Prix fixes (30/11/2026) : main-d'œuvre vendue à un taux fixe (550 € / 8 h), matériaux × coefficient. Le coût de référence d'une heure = taux × (1 − marge visée sur la main-d'œuvre). */
+const OUV_TV_DEF=68.75,OUV_PL_DEF=62.5,OUV_MMO_DEF=0.2;
+const ouvTaux=()=>typeof S.cfg.tauxVente==="number"&&S.cfg.tauxVente>0?S.cfg.tauxVente:OUV_TV_DEF;
+const ouvPlancher=()=>typeof S.cfg.tauxPlancher==="number"&&S.cfg.tauxPlancher>0?S.cfg.tauxPlancher:OUV_PL_DEF;
+const ouvMargeMO=()=>typeof S.cfg.margeMO==="number"&&S.cfg.margeMO>=0&&S.cfg.margeMO<0.9?S.cfg.margeMO:OUV_MMO_DEF;
+const ouvCr=()=>{const tv=ouvTaux();return tv!=null?Math.round(tv*(1-ouvMargeMO())*100)/100:null};
+/* Taux horaire réellement vendu sur une ligne de devis : (prix − matériaux au tarif) ÷ heures */
+function dvLineRate(l){if(!l||l.t==="g")return null;const pu=num(l.pu);if(!(pu>0))return null;let h,mv;if(l.t==="o"&&l.s){const k=ouvCalc(l.s);h=k.h;mv=k.matV}else{h=num(l.h);mv=num(l.cu)*ouvCoef()}if(!(h>0))return null;return(pu-mv)/h}
 const nf=(n,d)=>(n==null||isNaN(n))?"—":n.toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:d==null?2:d});
 function ouvPx(c){
   if(!c.bib){return{v:typeof c.pu==="number"?c.pu:null,f:null,des:c.lib||"",u:c.u||"",libre:true}}
@@ -6180,10 +6186,9 @@ DR.addEventListener("click",async e=>{const t=e.target;if(!S.drawer||!String(S.d
   if(t.closest("[data-odel]")){ouvRead();DR.querySelector(".df").innerHTML=`<span class="confirm">Supprimer cet ouvrage ?</span><span class="sp"></span><button type="button" class="btn" data-odelno>Annuler</button><button type="button" class="btn danger" data-odelok>Supprimer</button>`;return}
   if(t.closest("[data-odelno]")){ouvOpen(D.id,D.o);return}
   if(t.closest("[data-odelok]")){if(S.db){try{await S.db.collection("ouvrages").doc(D.id).delete()}catch(_){toast("Suppression impossible, réessayez.");return}}S.ouv.delete(D.id);closeDrawer();render.force=true;render();render.force=false;toast("Ouvrage supprimé");return}
-  if(t.closest("[data-oparsave]")){const c=parseFloat(document.getElementById("op-coef").value),man=document.getElementById("op-man").checked,tv=parseFloat(document.getElementById("op-tv").value);
-    if(!(c>=1)){toast("Le coefficient doit être au moins égal à 1.");return}if(man&&!(tv>0)){toast("Saisissez un taux horaire.");return}
-    const mm=parseFloat(document.getElementById("op-min").value);const nc=clone(S.cfg);nc.coefMat=Math.round(c*10000)/10000;if(mm>=0&&mm<90)nc.margeMin=Math.round(mm*10)/1000;if(man)nc.tauxVente=Math.round(tv*100)/100;else delete nc.tauxVente;closeDrawer();await saveCfg(nc);return}
-  if(t.id==="op-man"){document.getElementById("op-tv").disabled=!t.checked;return}
+  if(t.closest("[data-oparsave]")){const c=parseFloat(document.getElementById("op-coef").value),tv=parseFloat(document.getElementById("op-tv").value),pl=parseFloat(document.getElementById("op-pl").value),mmo=parseFloat(document.getElementById("op-mmo").value);
+    if(!(c>=1)){toast("Le coefficient doit être au moins égal à 1.");return}if(!(tv>0)){toast("Saisissez un taux horaire.");return}if(!(pl>0)||pl>tv){toast("Le plancher doit être compris entre 0 et le taux de vente.");return}if(!(mmo>=0&&mmo<90)){toast("Marge sur la main-d'œuvre entre 0 et 90 %.");return}
+    const mm=parseFloat(document.getElementById("op-min").value);const nc=clone(S.cfg);nc.coefMat=Math.round(c*10000)/10000;if(mm>=0&&mm<90)nc.margeMin=Math.round(mm*10)/1000;nc.tauxVente=Math.round(tv*100)/100;nc.tauxPlancher=Math.round(pl*100)/100;nc.margeMO=Math.round(mmo*10)/1000;closeDrawer();await saveCfg(nc);return}
 });
 async function ouvSave(){const D=S.drawer;ouvRead();const o=D.o;o.nom=(o.nom||"").trim();
   if(!o.nom){document.getElementById("o-nom-err").hidden=false;document.getElementById("o-nom").focus();return}
@@ -6212,9 +6217,7 @@ function ouvParOpen(){const coef=ouvCoef(),auto=ouvTvAuto(),man=typeof S.cfg.tau
         <p class="hint">1,43 = 30 % de marge sur le prix de vente des matériaux (1 ÷ 0,70). Un coefficient de 1,30 ne donnerait que 23 % de marge.</p></div></fieldset>
       <fieldset><legend class="blk">Marge globale du devis</legend><div class="f full"><label for="op-min">Marge minimum (%)</label><input id="op-min" type="number" step="0.5" min="0" max="90" inputmode="decimal" value="${Math.round(MARGE_MIN()*1000)/10}">
         <p class="hint">Sous ce seuil, le devis passe en rouge. Cible visée : 25 à 30 %, selon la part de matériaux.</p></div></fieldset>
-      <fieldset><legend class="blk">Main-d'œuvre</legend><div class="f full"><p class="hint" style="font-size:13px">Taux calculé dans l'onglet Entreprise : <b>${auto==null?"—":eur2(auto)} HT / h</b> (coût de revient ${eur2(ouvCr())} + marge visée). Il suit automatiquement vos salaires et vos charges.</p>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px"><input type="checkbox" id="op-man"${man?" checked":""}> Utiliser un taux saisi à la place</label>
-        <input id="op-tv" type="number" step="0.01" min="0" inputmode="decimal" value="${man?S.cfg.tauxVente:(auto!=null?Math.round(auto*100)/100:"")}"${man?"":" disabled"} aria-label="Taux horaire de vente saisi"></div></fieldset>
+      <fieldset><legend class="blk">Main-d'œuvre (prix fixes)</legend><div class="f full"><label for="op-tv">Taux horaire de vente (€ HT / h)</label><input id="op-tv" type="number" step="0.01" min="0" inputmode="decimal" value="${ouvTaux()}"><p class="hint">${eur(ouvTaux()*8)} la journée de 8 h. Sert de prix de vente de la main-d'œuvre dans tous les ouvrages et devis.</p></div><div class="f full"><label for="op-pl">Prix plancher (€ HT / h)</label><input id="op-pl" type="number" step="0.01" min="0" inputmode="decimal" value="${ouvPlancher()}"><p class="hint">${eur(ouvPlancher()*8)} la journée. Une ligne ou un devis vendu en dessous passe en alerte.</p></div><div class="f full"><label for="op-mmo">Marge visée sur la main-d'œuvre (%)</label><input id="op-mmo" type="number" step="0.5" min="0" max="89" inputmode="decimal" value="${Math.round(ouvMargeMO()*1000)/10}"><p class="hint">Coût de référence d'une heure pour le calcul des marges : <b>${eur2(ouvCr())} / h</b>. Le coût complet calculé dans Entreprise (${(()=>{const r=S.ent?entCalc(S.ent):null;return r&&r.cr!=null?eur2(r.cr):"—"})()} / h) sert seulement de contrôle.</p></div></fieldset>
     </form><div class="df"><span class="sp"></span><button type="button" class="btn" data-close>Annuler</button><button type="button" class="btn pri" data-oparsave>Enregistrer</button></div></aside>`;
   document.getElementById("opform").addEventListener("submit",e=>e.preventDefault());
 }
@@ -9530,8 +9533,8 @@ try{a5Nav()}catch(_){}
 /*@@dvz*/
 /* ===== Lignes du devis aérées, marge par ligne, en-tête figé (modèle du 17/11) ===== */
 function dvzPct(m){return m==null?"—":nf(m*100,1).replace(/\.0$/,"")+" %"}
-function dvzMg(l){const m=dvLineM(l);const lo=m==null||m<MARGE_MIN();const t=m==null?"Coût non renseigné : marge inconnue":m<MARGE_MIN()?"Marge sous le minimum ("+Math.round(MARGE_MIN()*100)+" %)":m<MARGE_CIBLE?"Marge correcte":"Marge dans la cible";
-  return`<span class="dvz-mg${m==null?" nc":m<MARGE_MIN()?" ko":m<MARGE_CIBLE?" mid":" ok"}" title="${esc(t)}"><b>${dvzPct(m)}</b>${lo?'<i aria-hidden="true">⚠</i>':""}</span>`}
+function dvzMg(l){const m=dvLineM(l),rt=dvLineRate(l),pl=rt!=null&&rt<ouvPlancher()-0.005;const lo=m==null||m<MARGE_MIN()||pl;const t=(m==null?"Coût non renseigné : marge inconnue":m<MARGE_MIN()?"Marge sous le minimum ("+Math.round(MARGE_MIN()*100)+" %)":m<MARGE_CIBLE?"Marge correcte":"Marge dans la cible")+(pl?" · main-d'œuvre vendue "+eur2(rt)+" / h, sous le plancher de "+eur2(ouvPlancher())+" / h":"");
+  return`<span class="dvz-mg${m==null?" nc":(m<MARGE_MIN()||pl)?" ko":m<MARGE_CIBLE?" mid":" ok"}" title="${esc(t)}"><b>${dvzPct(m)}</b>${lo?'<i aria-hidden="true">⚠</i>':""}</span>`}
 function dvzPaint(){const f=document.querySelector("#dv-form.dvx");if(!f||isFa())return;f.classList.add("dvz");const L=(S.dvDraft&&S.dvDraft.lignes)||[];
   const h=f.querySelector("#dv-lines .dv-head");if(h&&!h.querySelector(".dvz-mh")){const sp=[...h.children];const pu=sp.find(x=>/PU HT/i.test(x.textContent));if(pu)pu.textContent="Prix U. HT";h.insertAdjacentHTML("beforeend",'<span class="dvz-mh r">Marge</span>')}
   f.querySelectorAll("#dv-lines .dv-row.dv-o[data-ri]").forEach(r=>{const l=L[+r.dataset.ri];if(!l)return;let c=r.querySelector(":scope>.dvz-c");if(!c){c=document.createElement("span");c.className="dvz-c r";const tva=r.querySelector(":scope>.dv-tva");tva?tva.before(c):r.appendChild(c)}const html=l.tx?"":dvzMg(l);if(c.innerHTML!==html)c.innerHTML=html});
@@ -9798,6 +9801,10 @@ function entChecks(E){const out=[];(E.salaries||[]).forEach(s=>{if(s.actif!==fal
     S.rh.forEach(p=>{if(/sous-trait/i.test(p.contrat||"")||p.actif===false||p.sortie)return;const toks=norm(p.nom).split(/\s+/).filter(x=>x.length>2);if(!toks.length)return;if(!have.some(h=>toks.every(t=>h.includes(t))))miss.push(p.nom)});
     if(miss.length)out.push(`${miss.join(" et ")} ${miss.length>1?"ne sont pas comptés":"n'est pas compté"} dans les salaires`)}
   return out}
+function entCtrl(E,R){const p=E.params||{},B=E.bilans||[],lb=B.slice(-1)[0],achBil=lb&&num(lb.achats)>0?num(lb.achats):null;
+  const achAn=num(p.achatsAn)>0?num(p.achatsAn):(achBil||0),coef=ouvCoef(),tv=ouvTaux(),pl=ouvPlancher(),hM=R.hM||0;
+  const mm=achAn*(coef-1)/12,moV=hM*tv,res=moV+mm-R.tot,hPM=tv>0?Math.max(0,(R.tot-mm)/tv):null;
+  return{tv,pl,coef,achAn,achBil,achSrc:num(p.achatsAn)>0?"prévision saisie":lb?"bilan "+lb.ex:"aucun bilan",mm,moV,res,hPM,pct:hM&&hPM!=null?hPM/hM:null}}
 function entFV(R){let f=R.gerM||0,v=0;R.ch.forEach(c=>{if(!c.actif)return;if(c.nat==='variable')v+=c.mens;else f+=c.mens});return{f,v}}
 function entPage(){const E=S.entDraft;if(!E)return;const R=entCalc(E),form=document.getElementById("ent-form");if(!form)return;
   if(!S.entRhT&&typeof rhLoad==="function"){S.entRhT=1;try{rhLoad()}catch(_){}let n=0;const t=setInterval(()=>{n++;if(S.rh&&S.rh.size){clearInterval(t);if(S.view==="entreprise"&&!S.entDirty&&document.getElementById("ent-form"))vEnt()}else if(n>15)clearInterval(t)},800)}
@@ -9812,11 +9819,22 @@ function entPage(){const E=S.entDraft;if(!E)return;const R=entCalc(E),form=docum
   let body="";
   if(tab==="vue"){const tot=R.tot||1,segs=[["Salaires",R.mo,"#0C3A5B"]];G.forEach((g,i)=>{if(g.t>0)segs.push([g.k,g.t,ENT_SEG[Math.min(i,ENT_SEG.length-1)]])});
     const T=entTimeline(E),chk=entChecks(E);
+    const C=entCtrl(E,R);
     body=`<section class="ent-kpis" aria-label="Résultats">
-      <div class="ent-k hero"><span>Coût de revient d'une heure</span><b>${R.cr==null?"—":n2(R.cr)+" €"}</b><small>${n2(R.moH)} € de main-d'œuvre + ${n2(R.stH)} € de structure</small></div>
-      <div class="ent-k"><span>Prix de vente d'une heure</span><b>${R.tv==null?"—":n2(R.tv)+" €"}</b><small>avec ${Math.round(R.marge*100)} % de marge sur le prix</small></div>
-      <div class="ent-k"><span>Coût total par mois</span><b>${eur(R.tot)}</b><small>${eur(R.mo)} de salaires · ${eur(R.struct)} de structure</small></div>
-      <div class="ent-k"><span>Point mort</span><b>${eur(R.tot*12)}</b><small>de main-d'œuvre à facturer par an, hors matériaux</small></div></section>
+      <div class="ent-k hero"><span>Prix de vente d'une heure</span><b>${n2(C.tv)} €</b><small>fixe · ${eur(C.tv*8)} la journée de 8 h · plancher ${n2(C.pl)} €</small></div>
+      <div class="ent-k"><span>Résultat prévu par mois</span><b style="color:${C.res>=0?"var(--ok)":"var(--danger)"}">${C.res>=0?"+ ":"− "}${eur(Math.abs(C.res))}</b><small>${C.res>=0?"+ ":"− "}${eur(Math.abs(C.res*12))} sur l'année, toutes les heures vendues</small></div>
+      <div class="ent-k"><span>Heures à vendre pour couvrir les coûts</span><b>${C.hPM==null?"—":Math.round(C.hPM)+" h"}</b><small>par mois, sur ${Math.round(hM)} h productives${C.pct==null?"":" · "+Math.round(C.pct*100)+" % du temps"}</small></div>
+      <div class="ent-k"><span>Coût complet d'une heure</span><b>${R.cr==null?"—":n2(R.cr)+" €"}</b><small>salaires + toute la structure, sans compter la marge matériaux</small></div></section>
+    <section class="ent-c"><div class="ent-sh"><h2>Contrôle de vos prix</h2><small>par mois, ce mois-ci</small></div>
+      <div class="ent-ctl">
+        <div class="ent-cl"><span>Main-d'œuvre vendue <small>${Math.round(hM)} h × ${n2(C.tv)} €</small></span><b>${eur(C.moV)}</b></div>
+        <div class="ent-cl"><span>Marge sur les matériaux <small>${eur(C.achAn)} d'achats par an × ${String(Math.round((C.coef-1)*100)/100).replace(".",",")} ÷ 12 · ${C.achSrc}</small></span><b>+ ${eur(C.mm)}</b></div>
+        <div class="ent-cl"><span>Salaires et structure <small>${eur(R.mo)} de salaires + ${eur(R.struct)} de structure</small></span><b>− ${eur(R.tot)}</b></div>
+        <div class="ent-cl tot"><span>Résultat prévu</span><b style="color:${C.res>=0?"var(--ok)":"var(--danger)"}">${C.res>=0?"+ ":"− "}${eur(Math.abs(C.res))}</b></div>
+      </div>
+      <div class="ent-ctg"><label>Achats de matériaux prévus par an ${ni("params.achatsAn",E.params&&E.params.achatsAn,{al:"Achats de matériaux prévus par an",c:"r",ph:C.achBil?String(Math.round(C.achBil)):""})}</label>
+        <p class="ent-sub">Vide = achats du dernier bilan. Le taux de vente, le plancher et le coefficient matériaux se règlent dans Ouvrages › Paramètres de prix.</p></div>
+      <p class="ent-sub">${C.res>=0?`Vos prix couvrent les coûts si l'équipe vend au moins ${C.hPM==null?"—":Math.round(C.hPM)+" h"} par mois. Au-delà, chaque heure vendue rapporte environ ${eur(C.tv)} de plus, sans compter la marge sur les matériaux qui va avec.`:`Avec ces prix, même en vendant toutes les heures, les coûts ne sont pas couverts : il manque ${eur(Math.abs(C.res))} par mois.`}</p></section>
     <section class="ent-c ent-split"><div class="ent-sh"><h2>Où part l'argent chaque mois</h2><small>${eur(R.tot)} · ${Math.round(hM)} h productives</small></div>
       <div class="ent-stack" aria-hidden="true">${segs.map(s=>`<i style="flex:${s[1]};background:${s[2]}" title="${esc(s[0])}"></i>`).join("")}</div>
       <div class="ent-lg">${segs.map(s=>`<span><i style="background:${s[2]}"></i>${esc(s[0])} ${Math.round(s[1]/tot*100)} %</span>`).join("")}</div></section>
@@ -9863,6 +9881,9 @@ function entPage(){const E=S.entDraft;if(!E)return;const R=entCalc(E),form=docum
     const pil={ext:(R.struct-R.gerM)*12,sal:R.mo*12,ger:R.gerM*12};
     body=B.length?`<section class="ent-c"><div class="ent-sh"><h2>Compte de résultat simplifié</h2><small>montants annuels HT</small></div><div class="tblw" style="border:0"><table class="tbl static ent-bt"><thead><tr><th>Poste</th>${B.map(b=>`<th class="r">${esc(b.ex)}</th>`).join("")}<th class="r">Évolution</th><th class="r pi">Pilotage (×12)</th></tr></thead><tbody>
       ${L.map(([key,l,t])=>{const v=B.map(b=>b[key]),a=v[0],z=v[v.length-1],ev=a&&z!=null&&B.length>1?(z-a)/Math.abs(a)*100:null;return`<tr class="${t?"t":""}"><td>${l}</td>${v.map(x=>`<td class="r">${x==null?"—":eur(x)}</td>`).join("")}<td class="r">${ev==null?"—":(ev>0?"+":"")+Math.round(ev)+" %"}</td><td class="r pi">${pil[key]!=null?eur(pil[key]):key==="achats"||key==="st"?"par chantier":"—"}</td></tr>`}).join("")}
+      </tbody></table></div></section>
+      <section class="ent-c"><div class="ent-sh"><h2>En pourcentage du chiffre d'affaires</h2><small>pour voir si la répartition dérive</small></div><div class="tblw" style="border:0"><table class="tbl static ent-bt"><thead><tr><th>Poste</th>${B.map(b=>`<th class="r">${esc(b.ex)}</th>`).join("")}<th class="r">Écart</th></tr></thead><tbody>
+      ${L.filter(([key])=>key!=="ca").map(([key,l,t])=>{const v=B.map(b=>num(b.ca)>0&&b[key]!=null?b[key]/num(b.ca):null),a=v[0],z=v[v.length-1],ev=a!=null&&z!=null&&B.length>1?(z-a)*100:null;return`<tr class="${t?"t":""}"><td>${l}</td>${v.map(x=>`<td class="r">${x==null?"—":nf(x*100,1)+" %"}</td>`).join("")}<td class="r">${ev==null?"—":(ev>0?"+":"")+nf(ev,1)+" pt"}</td></tr>`}).join("")}
       </tbody></table></div>${B.slice(-1)[0].notes?`<p class="ent-sub" style="margin-top:12px">${esc(B.slice(-1)[0].notes)}</p>`:""}</section>`
       :`<section class="ent-c ent-empty"><h2>Bilans sur 3 ans</h2><p>Vos trois derniers bilans seront lus ici : compte de résultat des trois exercices comparé à ce que prévoit le Pilotage, coût réel d'une heure et charges à corriger.</p><p class="ent-sub">Envoyez les PDF de l'expert-comptable à Claude dans la discussion : ils seront analysés et reportés ici.</p></section>`}
   form.innerHTML=nav+`<div class="ent-body" data-tab="${tab}">${body}</div>`;
