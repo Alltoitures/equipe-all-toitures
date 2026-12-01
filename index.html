@@ -10728,6 +10728,44 @@ dvBandCss=function(){_dvBandCssOld();const el=document.getElementById("dvband-cs
 `;document.head.appendChild(st)})();
 /*@@/pdfA3*/
 
+/*@@dvrc*/
+/* Récapitulatif : détail de la marge par titre et points à vérifier (maquette du 01/12) */
+function dvRcHtml(){const d=S.dvDraft;if(!d)return"";const L=d.lignes||[],N=dvNums(L),co=ouvCoef(),pl=ouvPlancher(),mn=MARGE_MIN();
+  const rows=[];L.forEach((l,i)=>{if(l.t!=="g"||(l.lvl||1)!==1)return;const[a,b]=dvBlock(L,i);let ht=0,h=0,mat=0;
+    for(let j=a+1;j<b;j++){const x=L[j];if(x.t==="g"||x.opt)continue;const k=dvLineK(x);ht+=k.tot;h+=k.h;mat+=k.mat}
+    const mg=dvBlockMg(L,a+1,b),rt=h>0&&ht>0?(ht-mat*co)/h:null;rows.push({i,t:l.txt||"Sans titre",ht,mg,rt})});
+  const pts=[],seen=new Set();const add=(i,t,lvl)=>pts.push({i,t,lvl});
+  L.forEach((l,i)=>{if(l.t==="g"||l.opt)return;const nm=(l.nom||"Ligne sans désignation").slice(0,60);
+    if(l.q==null||l.q==="")add(i,`${N[i]} · quantité à saisir · ${esc(nm)}`,"w");if(!(num(l.pu)>0))add(i,`${N[i]} · prix de vente manquant · ${esc(nm)}`,"ko");
+    const m=dvLineM(l),rt=dvLineRate(l);
+    if(rt!=null&&rt<pl-0.005)add(i,`${N[i]} · main-d'œuvre à ${eur2(rt)} / h, sous le plancher · ${esc(nm)}`,"ko");
+    else if(m!=null&&m<mn)add(i,`${N[i]} · marge ${Math.round(m*100)} %, sous le minimum · ${esc(nm)}`,"ko");
+    if(l.t==="o"&&l.s)(l.s.comp||[]).forEach(c=>{const p=ouvPx(c);const key=(c.bib||c.lib||"")+"|"+i;if(seen.has(key))return;seen.add(key);
+      if(p.v==null)add(i,`${N[i]} · article sans prix d'achat : ${esc(p.des||"")}`,"ko");
+      else if(p.a&&typeof bibAgeJ==="function"){const j=bibAgeJ(p.a);if(j!=null&&j>180)add(i,`${N[i]} · prix d'achat de plus de 6 mois : ${esc(p.des||"")}`,"w")}})});
+  if(!rows.length&&!pts.length)return"";
+  const mgC=m=>m==null?"nc":m<mn?"ko":m<MARGE_CIBLE?"mid":"ok";
+  return`<div class="card dvrc" id="dv-rc">${rows.length?`<h3>Marge par titre</h3><div class="dvrc-t"><div class="dvrc-r dvrc-h"><span style="display:none"></span><span>Total HT</span><span class="r">Marge</span><span class="r">€ / h vendu</span></div>
+    ${rows.map(r=>`<button type="button" class="dvrc-r" data-dvgo="${r.i}"><span><b>${N[r.i]}</b> ${esc(r.t)}</span><span>${eur2(r2(r.ht))} HT</span><span class="r dvrc-${mgC(r.mg)}">${r.mg==null?"—":Math.round(r.mg*100)+" %"}</span><span class="r${r.rt!=null&&r.rt<pl-0.005?" dvrc-ko":""}">${r.rt==null?"—":eur2(r.rt)}</span></button>`).join("")}</div>`:""}
+    <h3 style="margin-top:14px">Points à vérifier</h3>${pts.length?`<ul class="dvrc-p">${pts.slice(0,10).map(p=>`<li><button type="button" class="dvrc-${p.lvl}" data-dvgo="${p.i}">${p.t}</button></li>`).join("")}${pts.length>10?`<li class="sm">et ${pts.length-10} autre${pts.length>11?"s":""}</li>`:""}</ul>`:'<p class="sm dvrc-ok">✓ Rien à signaler : prix, quantités et marges sont en ordre.</p>'}</div>`}
+function dvRcPaint(){const el=document.getElementById("dv-out");if(!el||S.dvTab==="pv"||!S.dvDraft||(typeof isFa==="function"&&isFa()))return;const old=document.getElementById("dv-rc");const h=dvRcHtml();
+  if(old){if(old.contains(document.activeElement))return;if(h)old.outerHTML=h;else old.remove()}else if(h)el.insertAdjacentHTML("beforeend",h)}
+const _dvOutRc=dvOut;dvOut=function(){const r=_dvOutRc.apply(this,arguments);try{dvRcPaint()}catch(e){console.warn("dvrc",e)}return r};
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-dvgo]");if(!g)return;const i=+g.dataset.dvgo;const r=document.querySelector(`#dv-lines [data-ri="${i}"]`);
+  if(r){r.classList.remove("dv-hid");r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("dv-new");setTimeout(()=>r.classList.remove("dv-new"),1800);S.dvxFoc=i}});
+(function(){const st=document.createElement("style");st.textContent=`
+.dvrc h3{margin:0 0 8px}.dvrc-t{display:flex;flex-direction:column}
+.dvrc-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.7fr);gap:2px 8px;align-items:center;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.dvrc-r>span:first-child{grid-column:1/-1;font-weight:700}.dvrc-r>span:nth-child(2){text-align:left!important}.dvrc-r:hover{background:var(--surface-2)}.dvrc-r .r{text-align:right;font-variant-numeric:tabular-nums}
+.dvrc-h{cursor:default;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.dvrc-h:hover{background:none}
+.dvrc-ok{color:var(--ok)!important;font-weight:700}.dvrc-mid{color:#B7791F;font-weight:700}.dvrc-ko{color:var(--danger)!important;font-weight:700}.dvrc-nc{color:var(--muted)}
+.dvrc-p{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.dvrc-p button{border:0;background:var(--surface-2);border-left:3px solid #B7791F;border-radius:0 6px 6px 0;padding:6px 9px;width:100%;text-align:left;font:inherit;font-size:12.5px;color:inherit;cursor:pointer}
+.dvrc-p button.dvrc-ko{border-left-color:var(--danger);color:inherit!important;font-weight:400}
+.dvrc-p button.dvrc-w{border-left-color:#B7791F}
+`;document.head.appendChild(st)})();
+/*@@/dvrc*/
+
 boot();
 })();
 </script>
