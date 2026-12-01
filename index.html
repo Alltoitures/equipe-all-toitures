@@ -10624,6 +10624,110 @@ document.addEventListener("input",e=>{if(!e.target||e.target.id!=="op-test")retu
   let res="";try{if(S.ent){const R=entCalc(S.ent),C=entCtrl(S.ent,R);res=` Résultat prévu : ${C.res>=0?"+":"−"} ${eur(Math.abs(C.res))} → ${C.res+(tv2-tv)*R.hM>=0?"+":"−"} ${eur(Math.abs(C.res+(tv2-tv)*R.hM))} par mois.`}}catch(_){}
   out.innerHTML=`<b>${eur2(tv2)} / h.</b> Ouvrages ${b>=a?"+":"−"} ${a?String(Math.abs(Math.round((b/a-1)*1000)/10)).replace(".",","):"0"} % en moyenne.${res} Rien n'est changé tant que vous ne modifiez pas le taux ci-dessus.`});
 
+/*@@pdfA3*/
+DV_TH.unshift(["a3","ALL TOITURES"]);
+Object.assign(DV_MENT_DEF,{gerant:"Aurélien LONGY",qualifs:"3101 Tuiles à emboîtement ou à glissement · 3153 Couverture en métaux (technicité supérieure)",qualibatVal:"22/06/2027",avis:"5/5 · 65 avis Google",metiers:"CHARPENTE · COUVERTURE · ZINGUERIE · OSSATURE BOIS"});
+const A3=()=>dvTh()==="a3";
+dvEchDef=function(){const E=S.cfg.echDef;if(Array.isArray(E)&&E.length)return clone(E);return[{lib:"Acompte à la signature",p:30},{lib:"Situation à mi-chantier",p:40},{lib:"Solde en fin de travaux",p:30}]}
+function a3Logo(h,sym){const lg=document.querySelector(".brand .logo");if(!lg)return'<b style="font-size:20px;letter-spacing:.06em">ALL TOITURES</b>';const c=lg.cloneNode(true);c.removeAttribute("class");c.removeAttribute("id");
+  if(sym){c.setAttribute("viewBox","0 0 405 208.4");c.setAttribute("style","width:150px;height:auto;display:block;color:transparent")}else c.setAttribute("style",`height:${h}px;width:auto;display:block;color:#0B1921`);return c.outerHTML}
+const a3Fr=x=>{if(!x)return"";const t=new Date(x);return isNaN(t)?esc(x):t.toLocaleDateString("fr-FR")};
+const _dvBlocksOld=dvBlocks;
+dvBlocks=function(d){const B=_dvBlocksOld(d);if(!A3())return B;
+  const M=dvMent(),k=dvCalc(d),c=d.client||{},L=d.lignes||[],sub=dvSubs(L),FA=d.kind==="facture";
+  const val=new Date(d.date||TODAY);val.setDate(val.getDate()+num(d.validite||30));
+  const adr=(M.adresse||"").split(/,\s*/);
+  const inter=`<div class="a3-me"><div class="pd-lb">Votre interlocuteur</div><b>${esc(M.gerant)}</b><br>${adr.map(esc).join("<br>")}<br>${esc(M.tel)}<br>${esc(M.mail)}</div>`;
+  let ttl,num_,dates,c2,c3;
+  if(FA){ttl=d.type==="avoir"?"AVOIR":d.type==="acompte"?"FACTURE D'ACOMPTE":d.type==="situation"?"FACTURE DE SITUATION":"FACTURE";const fadr=(c.fadr||"").trim();
+    num_=d.num?"N° "+esc(d.num):'<span style="color:#C93636">BROUILLON</span>';
+    dates=`Date : ${a3Fr(d.date)}${d.type!=="avoir"?` · échéance ${a3Fr(faDue(d))}`:""}${d.devisNum?`<br>Devis n° ${esc(d.devisNum)} du ${a3Fr(d.devisDate)}`:""}${d.refNum?`<br>Sur facture n° ${esc(d.refNum)} du ${a3Fr(d.refDate)}`:""}`;
+    c2=`<div><div class="pd-lb">Facturé à</div><b>${esc(c.nom||"")}</b>${c.contact&&civPro(c.civ)?`<br>À l'attention de ${esc(c.contact)}`:""}<br>${fadr?esc(fadr).replace(/\n/g,"<br>"):esc(c.adresse||"")+"<br>"+esc([c.cp,c.ville].filter(Boolean).join(" "))}${civPro(c.civ)?cliIdent(c):`${c.siren?`<br>SIREN ${esc(c.siren)}`:""}${c.tvaIntra?`<br>TVA ${esc(c.tvaIntra)}`:""}`}</div>`;
+    c3=`<div><div class="pd-lb">Lieu des travaux</div>${esc(c.adresse||"")}<br>${esc([c.cp,c.ville].filter(Boolean).join(" "))}</div>`}
+  else{ttl="DEVIS";num_="N° "+esc(d.num||"");dates=`Établi le ${a3Fr(d.date)} · valable jusqu'au ${val.toLocaleDateString("fr-FR")}`;
+    c2=`<div><div class="pd-lb">Client</div><b>${esc(c.nom||"")}</b>${c.contact&&civPro(c.civ)?`<br>À l'attention de ${esc(c.contact)}`:""}<br>${cliAdrTxt(c)}${civPro(c.civ)?cliIdent(c):""}${c.tel?`<br>${esc(c.tel)}`:""}${c.mail?`<br>${esc(c.mail)}`:""}</div>`;
+    c3=`<div><div class="pd-lb">Chantier</div>${esc(c.adresse||"")}<br>${esc([c.cp,c.ville].filter(Boolean).join(" "))}</div>`}
+  const head=`<div class="a3-head"><div>${a3Logo(32)}<div class="a3-met">${esc(M.metiers)}</div></div><div class="a3-ttl"><span class="a3-pill">${ttl}</span><div class="a3-num">${num_}</div><div class="a3-dt">${dates}</div></div></div>
+    <div class="a3-cards">${inter}${c2}${c3}</div>${d.objet?`<div class="a3-obj"><span>Objet :</span> <b>${esc(d.objet)}</b></div>`:""}`;
+  const out=[];
+  B.forEach(b=>{
+    if(b.k==="head"){out.push({k:"head",h:head});return}
+    if(b.k==="tot"){const g1=L.map((l,i)=>[l,i]).filter(([l])=>l.t==="g"&&(l.lvl||1)===1&&(l.txt||"").trim());const N=dvNums(L);
+      const rec=g1.length>1?`<div class="pd-lb a3-lbb">Récapitulatif</div>${g1.map(([l,i])=>`<div class="a3-rc"><span><b>${N[i]}</b>&nbsp; ${esc(l.txt)}</span><span>${eur2(sub[i])}</span></div>`).join("")}`:"";
+      let h=b.h;if(!FA)h=h.replace(/<div class="pd-ac">[\s\S]*?<\/div>/g,"");h=h.replace('<div class="pd-cond">','<div class="pd-cond">'+rec);out.push({k:"tot",h});
+      if(!FA){const E=dvEch(d).filter(x=>num(x.p)>0);if(E.length)out.push({k:"pay",h:`<div class="a3-pay"><div class="pd-lb a3-lbb">Paiement${E.length>1?" en "+E.length+" étapes":""}</div><div class="a3-steps" style="grid-template-columns:repeat(${E.length},1fr)">${E.map((x,i)=>`<div><div class="pd-lb">${i+1} · ${esc(x.lib||"Échéance")}</div>${nf(num(x.p),1)} %<br><b>${eur2(r2(k.ttc*num(x.p)/100))}</b></div>`).join("")}</div><div class="a3-small">Montants TTC.</div></div>`})}
+      return}
+    if(b.k==="sign"&&!FA){out.push({k:"sign",h:`<div class="a3-cond"><p><b>Règlement</b> par virement${M.iban?` · IBAN ${esc(M.iban)}${M.bic?" · BIC "+esc(M.bic):""}`:""}.${dvTvaRed(k)?" TVA à taux réduit selon l'attestation ci-dessus.":""}</p>${M.dechets?`<p><b>Gestion des déchets.</b> ${esc(M.dechets)}</p>`:""}<p>Devis valable jusqu'au ${val.toLocaleDateString("fr-FR")}. Conditions générales de vente jointes au devis.</p></div>
+      <div class="a3-sign"><div class="pd-box"><div class="pd-lb">Le client · Bon pour accord</div><p>Mention manuscrite « Devis reçu avant l'exécution des travaux, bon pour accord », date et signature${dvTvaRed(k)?" (vaut aussi attestation TVA)":""}</p><div class="pd-sz"></div></div><div class="pd-box a3-us"><div class="pd-lb">ALL TOITURES</div><p>${esc(M.gerant)}, gérant</p><div class="pd-sz"></div></div></div>`});return}
+    out.push(b)});
+  return out};
+const _dvFootOld=dvFoot;
+dvFoot=function(M,p,n){if(!A3())return _dvFootOld(M,p,n);
+  return`<div class="a3-foot"><div><b>${esc(M.raison)}</b> · ${esc(M.forme)}<br>Siège : ${esc(M.siege)}<br>${esc(M.rcs)} · SIRET ${esc(M.siret)}<br>TVA intracommunautaire ${esc(M.tvaIntra)}</div>
+  <div><b>${esc(M.qualibat)}</b>${M.qualibatVal?` (valide jusqu'au ${esc(M.qualibatVal)})`:""}<br>${esc(M.qualifs).replace(/ · /g,"<br>")}<br>Décennale ${esc(M.assureur)}${M.contrat?" · contrat n° "+esc(M.contrat):""}${M.zone?" · "+esc(M.zone):""}</div>
+  <div><b>Contact</b><br>${esc(M.tel)} · ${esc(M.mail)}<br>${esc(M.web)}${M.avis?`<br><span class="a3-st">★★★★★</span> ${esc(M.avis)}`:""}</div><div class="a3-pn">${p}/${n}</div></div>`};
+const _dvPagesOld=dvPages;
+dvPages=function(d,host){if(!A3())return _dvPagesOld(d,host);
+  const B=dvBlocks(d),M=dvMent();host.innerHTML="";const maxH=PG_H-40-112;const pages=[];
+  const mini=`<div class="a3-mini">${a3Logo(18)}<span>${d.kind==="facture"?"Facture":"Devis"} ${d.num?"N° "+esc(d.num):""}${d.client&&d.client.nom?" · "+esc(d.client.nom):""} · suite</span></div>`;
+  const newPage=()=>{const pg=document.createElement("div");pg.className="pd-page";const c=document.createElement("div");c.className="pd-c a3-c";pg.appendChild(c);host.appendChild(pg);pages.push(pg);if(pages.length>1)c.insertAdjacentHTML("beforeend",mini);return c};
+  let c=newPage(),inTable=false;const thead=B.find(b=>b.k==="thead").h;
+  const put=html=>{const w=document.createElement("div");w.innerHTML=html;const nodes=[...w.childNodes];nodes.forEach(n=>c.appendChild(n));return nodes};
+  B.forEach(b=>{let nodes=put(b.h);if(c.scrollHeight>maxH&&c.childNodes.length>nodes.length+(pages.length>1?1:0)){nodes.forEach(n=>n.remove());c=newPage();if(inTable&&b.k==="row")put(thead);nodes=put(b.h)}if(b.k==="thead")inTable=true;if(b.k==="tot")inTable=false});
+  pages.forEach((pg,i)=>pg.insertAdjacentHTML("beforeend",dvFoot(M,i+1,pages.length)));
+  const last=pages[pages.length-1];last.insertAdjacentHTML("beforeend",`<div class="a3-wm">${a3Logo(0,true)}</div>`);return pages};
+const _dvBandCssOld=dvBandCss;
+dvBandCss=function(){_dvBandCssOld();const el=document.getElementById("dvband-css");if(el)el.textContent=el.textContent.replace(/\.pd-doc \.pd-row/g,".pd-doc:not(.th-a3) .pd-row")};
+(function(){const st=document.createElement("style");st.textContent=`
+.th-a3 .a3-c{top:34px}
+.th-a3 .a3-head{display:flex;justify-content:space-between;align-items:flex-end;margin:0 -46px;padding:4px 46px 16px;border-bottom:1.5px solid #CDEBF7}
+.th-a3 .a3-met{font-size:9px;font-weight:700;color:#2F4352;letter-spacing:.14em;margin-top:7px}
+.th-a3 .a3-ttl{text-align:right}
+.th-a3 .a3-pill{display:inline-block;background:#01A9E1;color:#fff;border-radius:999px;padding:3px 12px;font-size:8.5px;font-weight:900;letter-spacing:.2em}
+.th-a3 .a3-num{font-size:23px;font-weight:900;margin-top:4px}
+.th-a3 .a3-dt{font-size:9.5px;color:#5B6B7A;line-height:1.5}
+.th-a3 .a3-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 12px;font-size:9.8px;line-height:1.55}
+.th-a3 .a3-cards>div{background:#F4F6F8;border:1px solid #E4E9EE;border-radius:8px;padding:10px 12px}
+.th-a3 .a3-cards b{font-size:11px}
+.th-a3 .pd-lb{font-size:7.8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#00739A;margin-bottom:2px}
+.th-a3 .a3-obj{font-size:11px;margin:0 0 12px}.th-a3 .a3-obj span{color:#00739A;font-weight:900;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.th-a3 .pd-row{font-size:10.2px;line-height:1.38;padding:6px 8px;border-bottom:1px solid #EEF2F5}
+.th-a3 .pd-row>span:last-child{font-weight:700}
+.th-a3 .pd-th{background:none;color:#00739A;font-weight:900;font-size:7.8px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1.5px solid #01A9E1;border-radius:0}
+.th-a3 .pd-th>span:last-child{font-weight:900}
+.th-a3 .pd-g{text-transform:uppercase;font-weight:900;border-bottom:0}
+.th-a3 .pd-g1{background:#01A9E1;color:#fff;font-size:10.2px;letter-spacing:.08em;border-radius:6px;margin-top:10px;padding-top:8px;padding-bottom:8px}
+.th-a3 .pd-g2{background:#DCE3EA;color:#0B1921;font-size:10.4px;letter-spacing:.05em;border-radius:4px;margin-top:6px;padding-top:7px;padding-bottom:7px}
+.th-a3 .pd-g3{background:#fff;color:#0B1921;text-transform:none;border-bottom:1px solid #DCE3EA}
+.th-a3 .pd-row:not(.pd-g):not(.pd-th)>span:first-child{color:#9AA6B1}
+.th-a3 .pd-desc{font-style:italic;color:#6B7A88;font-size:8.8px}
+.th-a3 .pd-totw{grid-template-columns:1fr 290px;gap:22px;margin-top:18px}
+.th-a3 .a3-lbb{margin-bottom:4px}
+.th-a3 .a3-rc{display:flex;justify-content:space-between;font-size:10.5px;padding:4px 0;border-bottom:1px solid #EEF2F5;color:#0B1921}
+.th-a3 .a3-rc b{color:#01A9E1}
+.th-a3 .pd-cond{font-size:9px;color:#5B6B7A;line-height:1.6}.th-a3 .pd-cond p{margin:8px 0 0}
+.th-a3 .pd-tot{background:#F4F6F8;border:1px solid #E4E9EE;border-radius:10px;box-shadow:none}
+.th-a3 .pd-ts{border-color:#E4E9EE}
+.th-a3 .pd-ttc{background:#01A9E1;border-left:0}.th-a3 .pd-ttl2 small{color:#D9F2FB}
+.th-a3 .pd-ac{background:#F4F6F8;color:#0B1921}
+.th-a3 .a3-pay{margin-top:14px}
+.th-a3 .a3-steps{display:grid;gap:8px}
+.th-a3 .a3-steps>div{background:#F4F6F8;border-top:4px solid #01A9E1;border-radius:6px;padding:8px 10px;font-size:9.2px}
+.th-a3 .a3-steps b{font-size:12px}
+.th-a3 .a3-small{font-size:8.6px;color:#5B6B7A;margin-top:4px}
+.th-a3 .a3-cond{font-size:8.8px;color:#5B6B7A;line-height:1.6;margin-top:8px}.th-a3 .a3-cond p{margin:0 0 3px}
+.th-a3 .a3-sign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+.th-a3 .a3-sign .pd-box{border:1.2px solid #0B1921;border-radius:8px;font-size:9.5px}
+.th-a3 .pd-tvam{margin-top:12px;font-size:8.6px;color:#5B6B7A;background:#F4F6F8;border-radius:6px;padding:8px 10px}
+.th-a3 .a3-mini{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #CDEBF7;padding:0 0 9px;margin-bottom:10px;font-size:9px;color:#5B6B7A}
+.th-a3 .a3-foot{position:absolute;left:46px;right:46px;bottom:14px;border-top:2px solid #01A9E1;padding-top:6px;display:grid;grid-template-columns:1.15fr 1.35fr 1fr 30px;gap:12px;font-size:7.1px;line-height:1.5;color:#5E707C}
+.th-a3 .a3-foot b{color:#0B1921;font-size:7.4px}
+.th-a3 .a3-st{color:#F5B400;letter-spacing:.5px;font-size:8.5px}
+.th-a3 .a3-pn{text-align:right;align-self:end;font-weight:900;color:#0B1921;font-size:9px}
+.th-a3 .a3-wm{position:absolute;right:40px;bottom:110px;width:150px;opacity:.08;pointer-events:none}
+`;document.head.appendChild(st)})();
+/*@@/pdfA3*/
+
 boot();
 })();
 </script>
