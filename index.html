@@ -1292,6 +1292,16 @@ button.dx-ed.no{background:#FFF1E0;color:#8A4B00;cursor:pointer}button.dx-ed.no:
 .fa4mn .fa4mk-o{font-size:12.5px!important;color:var(--muted,#5A6B79)!important;border-top:1px solid var(--line,#E1E8EF)!important;border-radius:0 0 8px 8px!important;margin-top:4px}.fa4mn .fa4mk-o em{font-style:normal;opacity:.8}
 
 /*@@/dext*/
+/*@@dvk*/
+.dvk{margin-bottom:16px}
+.dvk-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.dvk-h span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dvk-h select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.dvk-kp{margin-bottom:0}
+.dvk-kp .fa3k b i{font-style:normal;font-size:14px;font-weight:700;color:var(--muted)}
+@media (max-width:900px){.dvk-kp{grid-template-columns:repeat(2,1fr)}}
+
+/*@@/dvk*/
 </style></head><body>
 <title>Pilotage ALL TOITURES</title>
 <meta name="description" content="Rendez-vous, chantiers, facturation et tableau de bord annuel d'ALL TOITURES">
@@ -10766,6 +10776,26 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 `;document.head.appendChild(st)})();
 /*@@/dvrc*/
 
+/*@@dvk*/
+/* Chiffre d'affaires sur la liste des devis */
+function dvkInPer(s){const p=S.dvkPer||"ex";if(p==="all")return true;if(!s)return false;if(p==="m")return String(s).slice(0,7)===TODAY.slice(0,7);if(p==="y")return String(s).slice(0,4)===TODAY.slice(0,4);return inEx(s,curEx)}
+function dvkHtml(){const L=[...S.devis.values()].filter(d=>d.statut!=="Remplacé");const ht=d=>{try{return dvCalc(d).ht||0}catch(_){return 0}};
+  const sg=L.filter(d=>d.statut==="Signé"&&dvkInPer(d.signeLe||d.date)),att=L.filter(d=>["Envoyé","Relancé"].includes(d.statut)),
+    env=L.filter(d=>["Envoyé","Relancé","Signé","Perdu","Expiré"].includes(d.statut)&&dvkInPer(d.envoyeLe||d.date)),
+    dec=env.filter(d=>["Signé","Perdu","Expiré"].includes(d.statut)),sgE=dec.filter(d=>d.statut==="Signé");
+  const s=A=>A.reduce((a,d)=>a+ht(d),0),pl=A=>A.length>1?"s":"";
+  const tx=dec.length?Math.round(100*sgE.length/dec.length):null,txE=s(dec)?Math.round(100*s(sgE)/s(dec)):null;
+  const kp=(l,v,sub,c,st)=>`<button type="button" class="fa3k" data-dvst="${st}"><span class="fa3k-l">${l}</span><b class="${c}">${v}</b><small>${sub}</small></button>`;
+  const per=S.dvkPer||"ex",o=(v,l)=>`<option value="${v}"${per===v?" selected":""}>${l}</option>`;
+  return`<div class="dvk"><div class="dvk-h"><span>Chiffre d'affaires des devis</span><select id="dvk-per" aria-label="Période du chiffre d'affaires">${o("ex","Exercice "+exLabel(curEx))}${o("y","Année "+TODAY.slice(0,4))}${o("m","Ce mois-ci")}${o("all","Depuis le début")}</select></div>
+   <div class="fa3kp dvk-kp">${kp("CA signé",eur2(s(sg))+" <i>HT</i>",sg.length+" devis signé"+pl(sg),"ok","Signé")}
+   ${kp("En attente de réponse",eur2(s(att))+" <i>HT</i>",att.length+" devis envoyé"+pl(att)+" ou relancé"+pl(att),"wa","Envoyé")}
+   ${kp("Devisé",eur2(s(env))+" <i>HT</i>",env.length+" devis envoyé"+pl(env)+" sur la période","","")}
+   ${kp("Taux de signature",tx==null?"—":tx+" %",tx==null?"aucune réponse sur la période":`${sgE.length} signé${sgE.length>1?"s":""} sur ${dec.length} réponse${dec.length>1?"s":""} · ${txE} % en montant`,"","Signé")}</div></div>`}
+(function(){const _v=vDevis;vDevis=function(){const r=_v.apply(this,arguments);try{if(!S.dv&&S.dvMode==="liste"&&S.view==="devis"){const f=main.querySelector(".ob-filters");if(f&&!main.querySelector(".dvk"))f.insertAdjacentHTML("beforebegin",dvkHtml())}}catch(e){console.error(e)}return r}})();
+document.addEventListener("change",e=>{if(e.target.id==="dvk-per"){S.dvkPer=e.target.value;render()}});
+
+/*@@/dvk*/
 boot();
 })();
 </script>
