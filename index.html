@@ -1351,6 +1351,9 @@ button.dx-ed.no{background:#FFF1E0;color:#8A4B00;cursor:pointer}button.dx-ed.no:
 [data-theme=dark] .dvx-avt tr.sit5-mod{background:rgba(242,179,61,.07)}
 
 .dvx-avt th{white-space:normal!important;padding:10px 12px!important}.dvx-avt .dvx-ap i{width:44px!important;margin-right:6px!important}.dvx-avt .dvx-ap input{width:54px!important}
+.sit5-sitn{grid-column:1/-1;background:#F0F7FD;border:1px solid #CFE3F3;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}.sit5-sitn span{color:var(--ink-2);font-size:13px}
+.dvx-avt input.sit5-bad{border-color:var(--danger)!important;color:var(--danger)}
+.dvx-avt tr.sit5-r:focus-within{background:#EAF4FC}
 
 /*@@/sit5*/
 </style></head><body>
@@ -10855,14 +10858,17 @@ function sit5AcTvas(dvId,exclId){const A=faOfDevis(dvId).filter(([j,x])=>x.num&&
   A.forEach(([,x])=>{nums.push(x.num);dvCalc(x).tvas.forEach(t=>{T[t.t]=(T[t.t]||0)+t.base})});return{T,nums}}
 function sit5PrevDed(dvId,exclId){const T={};faOfDevis(dvId).filter(([j,x])=>x.num&&x.type==="situation"&&j!==exclId).forEach(([,x])=>{(x.lignes||[]).forEach(l=>{if(l.acDed){const t=typeof l.tva==="number"?l.tva:x.tva;T[t]=(T[t]||0)+Math.abs(num(l.q)*num(l.pu))}})});return T}
 function sit5Ded(f,selfId){if(!f||f.type!=="situation"||!f.devisId)return f;f.lignes=(f.lignes||[]).filter(l=>!l.acDed&&!l.acHdr);
-  const mode=f.acMode||"prorata";if(mode==="solde")return f;const {T,nums}=sit5AcTvas(f.devisId,selfId);if(!nums.length)return f;const P=sit5PrevDed(f.devisId,selfId),p=Math.min(1,Math.max(0,num(f.pct)/100));
-  const out=[];Object.keys(T).forEach(k=>{const t=+k,base=T[k],done=P[k]||0;let v=mode==="total"?base-done:base*p-done;v=r2(Math.max(0,Math.min(base-done,v)));if(v>0.004)out.push({t,v})});
+  const mode=f.acMode||"prorata";if(mode==="solde")return f;const {T,nums}=sit5AcTvas(f.devisId,selfId);if(!nums.length)return f;const P=sit5PrevDed(f.devisId,selfId),p=Math.min(1,Math.max(0,num(f.pct)/100)),R=sit5Ratios(f);
+  const out=[];Object.keys(T).forEach(k=>{const t=+k,base=T[k],done=P[k]||0;const pr=R&&R[k]!=null?R[k]:p;let v=mode==="total"?base-done:base*pr-done;v=r2(Math.max(0,Math.min(base-done,v)));if(v>0.004)out.push({t,v})});
   if(!out.length)return f;const multi=out.length>1;
   f.lignes.push({t:"g",lvl:1,acHdr:true,txt:"DÉDUCTION DE L'ACOMPTE"});
   out.forEach(o=>f.lignes.push({t:"l",ded:true,acDed:true,nom:`Déduction acompte ${nums.join(", ")}${mode==="prorata"?` : ${nf(f.pct,0)} % de l'acompte`:""}${multi?` – part TVA ${nf(o.t*100,1)} %`:""}`,u:"ENS",q:-1,pu:o.v,tva:o.t}));return f}
 (function(){const _b=faBuild;faBuild=function(dvId,type,opt){const f=_b.apply(this,arguments);try{if(type==="situation"){f.acMode=f.acMode||"prorata";sit5Ded(f,null)}}catch(e){console.error(e)}return f}})();
 (function(){const _r=dvxSitRebuild;dvxSitRebuild=function(){_r.apply(this,arguments);try{const d=S.dvDraft;if(d&&d.type==="situation"&&!d.num){sit5Ded(d,S.dv);dvLines();dvOut();dvxAvRender()}}catch(e){console.error(e)}}})();
 
+function sit5Ratios(f){const dv=S.devis.get(f.devisId);if(!dv||!f.avDet)return null;const L=dv.lignes||[],N=dvNums(L),k=dvCalc(dv),fac=k.brut>0?k.ht/k.brut:1,T={},C={};
+  L.forEach((l,i)=>{if(l.t==="g"||l.opt||l.ded)return;const v=num(l.q)*num(l.pu)*fac;if(!(v>0))return;const t=typeof l.tva==="number"?l.tva:dv.tva;T[t]=(T[t]||0)+v;C[t]=(C[t]||0)+v*Math.min(100,num(f.avDet[String(N[i])]))/100});
+  const R={};Object.keys(T).forEach(t=>R[t]=T[t]>0?Math.min(1,C[t]/T[t]):0);return R}
 /* --- Tiroir « Facturer un devis » --- */
 function sit5FacPct(id){const D=S.devis.get(id);if(!D)return{p:0,txt:""};const k=dvCalc(D);const F=faOfDevis(id).map(([,x])=>x).filter(x=>x.num&&x.type!=="avoir");
   if(F.some(x=>x.type==="finale"))return{p:100,txt:"entièrement facturé",done:true};
@@ -10930,6 +10936,39 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;con
     B.L.forEach((l,i)=>{if(l.t==="g"||l.opt||l.ded)return;const key=String(B.N[i]),p0=B.pm?num(B.pm[key]):B.pg;M[key]=Math.max(p0,g)});d.avDet=M;dvxSitRebuild();return}
   if(t.matches("[data-sit5ac]")){d.acMode=t.value;dvMark();dvxSitRebuild();return}
   if(t.matches("[data-sit5per]")){d.periode=t.value.trim();dvMark();return}});
+
+/* --- Saisie en ligne : la ligne se met à jour à la frappe, le reste en quittant la case --- */
+function sit5Row(t){const tr=t.closest("tr");if(!tr)return;const d=S.dvDraft,key=t.dataset.dvxp??t.dataset.dvxq,qt=sit5pf(t.dataset.qt);
+  let p=t.dataset.dvxp!=null?sit5pf(t.value):(qt>0?sit5pf(t.value)/qt*100:0);if(t.value==="")return;p=Math.max(0,Math.min(100,p));
+  d.avDet=Object.assign({},d.avDet,{[key]:Math.round(p*10)/10});dvMark&&dvMark();
+  const B=dvxSitBase(d);if(!B)return;const i=B.N.findIndex(n=>String(n)===key);const l=B.L[i];if(!l)return;const v=num(l.q)*num(l.pu)*B.fac,p0=B.pm?num(B.pm[key]):B.pg,q=num(l.q),u=String(l.u||"").toLowerCase();
+  const bar=tr.querySelector(".dvx-ap i b");if(bar)bar.style.width=Math.min(100,p)+"%";const sm=tr.querySelector(".dvx-ap small");if(sm)sm.textContent=t.dataset.dvxq!=null?`soit ${nf(p,0)} %`:`soit ${nf(r2(q*p/100),2)} ${u}`;
+  const af=v*(p-p0)/100,c=tr.cells[tr.cells.length-1];if(c)c.innerHTML=af>0.005?`<b>${eur2(af)}</b>`:af<-0.005?`<b style="color:var(--danger)">${eur2(af)}</b>`:"—";
+  tr.classList.toggle("sit5-mod",Math.abs(p-p0)>0.01);t.classList.toggle("sit5-bad",p<p0);
+  const A=dvxSitCalc(d),k=document.querySelector(".sit5-k");if(k){const b=k.querySelectorAll("b");if(b[1])b[1].textContent=(A.tot?Math.round(A.cum/A.tot*100):0)+" %";if(b[3])b[3].textContent=eur2(r2(A.cum-A.prev));const em=k.querySelector("i em");if(em)em.style.width=(A.tot?A.cum/A.tot*100:0)+"%"}}
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!S.dvDraft||!isFa()||(t.dataset.dvxp==null&&t.dataset.dvxq==null))return;e.stopPropagation();clearTimeout(dvxSitRebuild.t);sit5Row(t)},true);
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!S.dvDraft||!isFa()||(t.dataset.dvxp==null&&t.dataset.dvxq==null))return;
+  setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset?(a.dataset.dvxp??a.dataset.dvxq):null,att=a&&a.dataset&&a.dataset.dvxp!=null?"dvxp":"dvxq",sy=window.scrollY;dvxSitRebuild();window.scrollTo(0,sy);
+    if(k!=null){const n=document.querySelector(`[data-${att}="${CSS.escape(k)}"]`);if(n){n.focus({preventScroll:true});try{n.select()}catch(_){}}}},0)},true);
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="Enter"||!t.dataset||(t.dataset.dvxp==null&&t.dataset.dvxq==null))return;e.preventDefault();
+  const all=[...document.querySelectorAll("#dvx-av [data-dvxp],#dvx-av [data-dvxq]")].filter(x=>!x.closest("tr").hidden),i=all.indexOf(t);const nx=all[i+(e.shiftKey?-1:1)];if(nx)nx.focus();else t.blur()},true);
+
+/* --- Tiroir : la situation se saisit ouvrage par ouvrage, pas de % global à donner --- */
+function sit5SitUi(){const ty=(DR.querySelector('input[name="fn-type"]:checked')||{}).value,w=document.getElementById("fn-pctw");if(!w)return;let n=document.getElementById("sit5-sitn");
+  if(ty!=="situation"){if(n)n.remove();return}w.hidden=true;const dv=(document.getElementById("fn-dv")||{}).value;if(!dv)return;
+  const prev=faOfDevis(dv).map(([,x])=>x).filter(x=>x.num&&x.type==="situation"),ps=Math.max(0,...prev.map(x=>num(x.pct)));
+  const html=`<div class="sit5-sitn"><b>Vous saisirez l'avancement ouvrage par ouvrage à l'étape suivante.</b><span>${prev.length?`Chaque ouvrage repart de son avancement de la situation n°${prev.length} (${nf(ps,0)} % au total).`:"Chaque ouvrage part de 0 %."} Vous pourrez aussi mettre tout le chantier au même % d'un coup.</span></div>`;
+  if(n)n.outerHTML=html.replace('<div class="sit5-sitn">','<div class="sit5-sitn" id="sit5-sitn">');else w.insertAdjacentHTML("afterend",html.replace('<div class="sit5-sitn">','<div class="sit5-sitn" id="sit5-sitn">'))}
+document.addEventListener("change",e=>{if(S.drawer&&S.drawer.kind==="fanew")setTimeout(sit5SitUi,0)});
+(function(){const _o=faNewOpen;faNewOpen=function(){const r=_o.apply(this,arguments);setTimeout(sit5SitUi,0);return r}})();
+document.addEventListener("click",e=>{if(!S.drawer||S.drawer.kind!=="fanew"||!e.target.closest("[data-fango]"))return;const ty=(DR.querySelector('input[name="fn-type"]:checked')||{}).value,dv=(document.getElementById("fn-dv")||{}).value;
+  if(ty!=="situation"||!dv)return;e.stopPropagation();e.preventDefault();
+  const fav=!document.getElementById("fn-avw").hidden&&document.getElementById("fn-av").checked,sg=document.getElementById("fn-sg"),dd=S.devis.get(dv);
+  const go=()=>{if(S.dv&&!isFa()&&S.dvDirty){toast("Enregistrez d'abord le devis ouvert.");return}const em=faOfDevis(dv).map(([,x])=>x).filter(x=>x.num);if(em.some(x=>x.type==="finale")&&!em.some(x=>x.type==="avoir")){toast("La facture de solde est déjà émise pour ce devis.");return}
+    const prev=em.filter(x=>x.type==="situation"),ps=Math.max(0,...prev.map(x=>num(x.pct)));const f=faBuild(dv,"situation",{pct:ps,fromAv:fav});if(!f.lignes.length){toast("Ce devis n'a pas de montant à facturer.");return}
+    closeDrawer();S.dvKind="facture";S.dv="new";S.dvDirty=true;S.dvDraft=f;S.dvTab="pv";S.view="facturation";if(location.hash!=="#facturation")history.replaceState(null,"","#facturation");render.force=true;render();render.force=false;window.scrollTo(0,0);
+    setTimeout(()=>{if(document.getElementById("dvx-av"))dvxSitRebuild()},50)};
+  (dd&&dd.statut!=="Signé"&&!(sg&&sg.checked)?Promise.resolve():dvSignFor(dv)).then(go)},true);
 
 /*@@/sit5*/
 boot();
