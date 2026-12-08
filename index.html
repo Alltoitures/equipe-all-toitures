@@ -1356,6 +1356,59 @@ button.dx-ed.no{background:#FFF1E0;color:#8A4B00;cursor:pointer}button.dx-ed.no:
 .dvx-avt tr.sit5-r:focus-within{background:#EAF4FC}
 
 /*@@/sit5*/
+/*@@bib5*/
+body.b5-on{overflow:hidden}
+#b5{position:fixed;inset:0;z-index:80}
+.b5-scrim{position:absolute;inset:0;background:rgba(11,25,33,.45)}
+.b5-dlg{position:absolute;left:max(16px,4vw);right:max(16px,4vw);top:max(16px,4vh);bottom:max(16px,4vh);background:var(--surface);border-radius:18px;box-shadow:0 30px 80px rgba(11,25,33,.3);display:flex;flex-direction:column;overflow:hidden;color:var(--ink)}
+.b5-h{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.b5-h h2{margin:0;font-size:20px;font-weight:800}
+.b5-h input{flex:1;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:14px;background:var(--bg,#F7F9FB);color:var(--ink)}
+.b5-xb{width:42px;padding:0;justify-content:center}
+.b5-b{display:flex;flex:1;min-height:0}
+.b5-nav{width:280px;flex:none;border-right:1px solid var(--line);padding:12px 10px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.b5-tr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:4px 10px;border-radius:8px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.b5-tr:hover{background:var(--hover,#EEF3F8)}.b5-tr:focus-visible{outline:2px solid #0A7CC9}
+.b5-tr i{font-style:normal;width:14px;flex:none;color:var(--muted);text-align:center}
+.b5-tr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b5-tr small{font-size:11.5px;color:var(--muted);font-weight:600}
+.b5-tr.on{background:#0F2433;color:#fff;font-weight:700}.b5-tr.on small,.b5-tr.on i{color:#9FB2BF}
+.b5-sep{height:1px;background:var(--line);margin:8px 4px}
+.b5-list{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.b5-lh{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.b5-lh label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.b5-items{flex:1;overflow:auto}
+.b5-it{display:grid;grid-template-columns:22px minmax(0,1fr) 54px 96px 64px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.b5-it:hover,.b5-it.pv{background:var(--hover,#F5F8FB)}.b5-it.sel{background:#EAF4FC}
+.b5-ih{cursor:default;padding:8px 16px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg,#F7F9FB)}
+.b5-it input{width:18px;height:18px;margin:0;accent-color:#0A7CC9}
+.b5-nm{display:flex;flex-direction:column;gap:2px;min-width:0}.b5-nm b{font-weight:600;line-height:1.35}.b5-nm small{font-size:12px;color:var(--muted)}
+.b5-nm em{font-style:normal;color:#0A6DB5;font-weight:600}.b5-nm em.w{color:#A35A00}
+.b5-it .r{text-align:right;font-variant-numeric:tabular-nums}
+.b5-pv{width:300px;flex:none;border-left:1px solid var(--line);padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.b5-k{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.b5-pt{font-size:15px;line-height:1.35}.b5-pd{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.b5-c{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.b5-cl{display:flex;justify-content:space-between;gap:10px}.b5-cl .f{color:#A35A00}.b5-cl .m{color:#0A6DB5}.b5-cl.t{border-top:1px solid var(--line);padding-top:6px}
+.b5-cl .ok{color:#1C6B3A}.b5-cl .wa{color:#A35A00}.b5-cl .ko{color:var(--danger)}
+.b5-pa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:6px}
+.b5-f{display:flex;align-items:center;gap:12px;padding:12px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.b5-f .sp{flex:1}
+.b5-cnt{display:flex;flex-direction:column;font-size:14px;min-width:0;max-width:460px}.b5-cnt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b5-at{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.b5-at select{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink);max-width:300px}
+@media(max-width:1100px){.b5-pv{display:none}}
+@media(max-width:760px){.b5-nav{display:none}.b5-it{grid-template-columns:22px minmax(0,1fr) 84px}.b5-it>span:nth-child(3),.b5-it>span:nth-child(5){display:none}}
+/* devis : Qté et Unité mieux séparées */
+#dv-form.dvx.dvz .dv-head.dvc,#dv-form.dvx.dvz .dv-row.dvc{grid-template-columns:20px 46px minmax(0,1fr) 62px 66px 88px 84px 56px 108px!important;column-gap:8px}
+#dv-form.dvx.dvz .dv-row.dv-o>select.dvi.dvx:not(.dv-tva){margin-left:12px;width:calc(100% - 12px)}
+#dv-form.dvx.dvz .dv-head>span:nth-child(5){padding-left:12px}
+#dv-form.dvx.b5-full{grid-template-columns:minmax(0,1fr)!important}
+#dv-form.dvx.b5-full #dv-out{display:none!important}
+[data-b5rc][aria-pressed=true]{background:#E9F2FA;border-color:#9cc7e2}
+#dv-form.dvx.dvz .dv-row>.dvz-c{white-space:nowrap}
+
+/*@@/bib5*/
 </style></head><body>
 <title>Pilotage ALL TOITURES</title>
 <meta name="description" content="Rendez-vous, chantiers, facturation et tableau de bord annuel d'ALL TOITURES">
@@ -10971,6 +11024,92 @@ document.addEventListener("click",e=>{if(!S.drawer||S.drawer.kind!=="fanew"||!e.
   (dd&&dd.statut!=="Signé"&&!(sg&&sg.checked)?Promise.resolve():dvSignFor(dv)).then(go)},true);
 
 /*@@/sit5*/
+/*@@bib5*/
+/* ===== Bibliothèque en grande fenêtre (maquette C, 08/12) ===== */
+S.b5={node:"",q:"",sel:new Set(),open:new Set(),pv:null,at:"@auto"};
+function b5Path(o){return[o.met||"Sans famille",o.sf||"",o.ss||""].filter(Boolean)}
+function b5Tree(){const T=new Map();[...S.ouv.values()].forEach(o=>{let lv=T;let key="";b5Path(o).forEach(p=>{key=key?key+" › "+p:p;if(!lv.has(p))lv.set(p,{key,n:0,kids:new Map()});const nd=lv.get(p);nd.n++;lv=nd.kids})});return T}
+function b5Ord(a,b){const i=x=>{const k=OUV_MET.indexOf(x);return k<0?99:k};return i(a)-i(b)||a.localeCompare(b,"fr")}
+function b5NavHtml(){const B=S.b5,fav=dvbFav(),rec=dvbRec().filter(id=>S.ouv.has(id));
+  const it=(key,label,n,lvl,hasKids)=>{const on=B.node===key,op=B.open.has(key);return`<button type="button" class="b5-tr${on?" on":""}" data-b5n="${esc(key)}" style="padding-left:${10+lvl*16}px" aria-pressed="${on}">${hasKids?`<i data-b5t="${esc(key)}" aria-hidden="true">${op?"▾":"▸"}</i>`:'<i aria-hidden="true"></i>'}<span>${esc(label)}</span><small>${n}</small></button>`};
+  const walk=(m,lvl)=>[...m.entries()].sort((a,b)=>lvl?a[0].localeCompare(b[0],"fr"):b5Ord(a[0],b[0])).map(([lab,nd])=>it(nd.key,lab,nd.n,lvl,nd.kids.size>0)+(nd.kids.size&&B.open.has(nd.key)?walk(nd.kids,lvl+1):"")).join("");
+  return it("@fav","★ Favoris",[...fav].filter(id=>S.ouv.has(id)).length,0,false)+it("@rec","Récents",rec.length,0,false)+it("","Tous les ouvrages",S.ouv.size,0,false)+'<div class="b5-sep"></div>'+walk(b5Tree(),0)}
+function b5Hits(){const B=S.b5,w=bibNorm(B.q).trim().split(/\s+/).filter(Boolean),fav=dvbFav(),rec=dvbRec();
+  let L=[...S.ouv.entries()];
+  if(w.length)L=L.filter(([,o])=>w.every(x=>bibNorm(o.nom+" "+(o.desc||"")+" "+ouvPath(o)).includes(x)));
+  else if(B.node==="@fav")L=L.filter(([id])=>fav.has(id));
+  else if(B.node==="@rec"){L=rec.filter(id=>S.ouv.has(id)).map(id=>[id,S.ouv.get(id)]);return L}
+  else if(B.node)L=L.filter(([,o])=>{const p=b5Path(o).join(" › ");return p===B.node||p.startsWith(B.node+" › ")});
+  return L.sort((a,b)=>a[1].nom.localeCompare(b[1].nom,"fr"))}
+function b5ListHtml(){const B=S.b5,L=b5Hits(),inDv=new Set((S.dvDraft.lignes||[]).filter(l=>l.ouv).map(l=>l.ouv));
+  const crumb=B.q.trim()?`Résultats pour « ${esc(B.q.trim())} »`:B.node==="@fav"?"Favoris":B.node==="@rec"?"Récents":B.node?esc(B.node):"Tous les ouvrages";
+  const allOn=L.length&&L.every(([id])=>B.sel.has(id));
+  return`<div class="b5-lh"><span>${crumb} · <b>${L.length}</b> ouvrage${L.length>1?"s":""}</span><label><input type="checkbox" data-b5all${allOn?" checked":""}> Tout cocher</label></div>
+   <div class="b5-it b5-ih" aria-hidden="true"><span></span><span>Ouvrage</span><span>Unité</span><span class="r">Prix HT</span><span class="r">MO</span></div>
+   <div class="b5-items">${L.length?L.map(([id,o])=>{const k=ouvCalc(o),on=B.sel.has(id);return`<label class="b5-it${on?" sel":""}${B.pv===id?" pv":""}" data-b5i="${esc(id)}"><input type="checkbox" data-b5c="${esc(id)}"${on?" checked":""} aria-label="Cocher ${esc(o.nom)}">
+     <span class="b5-nm"><b>${esc(o.nom)}</b><small>${esc(b5Path(o).slice(1).join(" › ")||b5Path(o)[0])}${inDv.has(id)?' · <em>déjà au devis</em>':""}${o.val===false?' · <em class="w">à valider</em>':""}</small></span>
+     <span>${esc(String(o.u||"u").toLowerCase())}</span><span class="r">${k.pv==null?"—":eur2(k.pv)}</span><span class="r">${nf(num(o.h),2)} h</span></label>`}).join(""):`<p class="hint" style="padding:24px">Aucun ouvrage ici${B.q?" pour « "+esc(B.q)+" »":""}.</p>`}</div>`}
+function b5PvHtml(){const id=S.b5.pv,o=id&&S.ouv.get(id);if(!o)return`<span class="b5-k">Aperçu</span><p class="hint">Passez la souris sur un ouvrage pour voir sa composition.</p>`;const k=ouvCalc(o),fav=dvbFav().has(id);
+  const comp=(o.comp||[]).map(c=>{const p=ouvPx(c);return`<div class="b5-cl"><span class="f">${esc(p.des||c.lib||"Fourniture")} × ${nf(num(c.q),2)}</span><span>${p.v==null?"—":eur2(num(c.q)*p.v*(k.coef||1))}</span></div>`}).join("");
+  return`<span class="b5-k">Aperçu</span><b class="b5-pt">${esc(o.nom)}</b>${o.desc?`<p class="b5-pd">${esc(o.desc)}</p>`:""}
+   <div class="b5-c">${comp}${k.mo!=null?`<div class="b5-cl"><span class="m">Main-d'œuvre ${nf(num(o.h),2)} h</span><span>${eur2(k.mo)}</span></div>`:""}
+   <div class="b5-cl t"><b>Prix de vente</b><b>${k.pv==null?"—":eur2(k.pv)} / ${esc(String(o.u||"u").toLowerCase())}</b></div>
+   ${k.mPct!=null?`<div class="b5-cl"><span>Marge</span><b class="${k.mPct>=0.3?"ok":k.mPct>=0.15?"wa":"ko"}">${nf(k.mPct*100,0)} %</b></div>`:""}</div>
+   <div class="b5-pa"><button type="button" class="btn ghost" data-b5fav="${esc(id)}">${fav?"★ Retirer des favoris":"☆ Mettre en favori"}</button><button type="button" class="linkbtn" data-b5edit="${esc(id)}">Modifier cet ouvrage</button></div>`}
+function b5Targets(){const L=S.dvDraft.lignes||[],N=dvNums(L);const o=[];L.forEach((l,i)=>{if(l.t==="g")o.push([String(i),`${"  ".repeat((l.lvl||1)-1)}${N[i]?N[i]+" · ":""}${l.txt||"Titre"}`])});return o}
+function b5FootHtml(){const B=S.b5,n=B.sel.size,T=b5Targets();if(B.at&&!T.some(([v])=>v===B.at))B.at="";
+  const names=[...B.sel].map(id=>S.ouv.get(id)).filter(Boolean).map(o=>o.nom);
+  return`<span class="b5-cnt"><b>${n?n+" ouvrage"+(n>1?"s":"")+" coché"+(n>1?"s":""):"Aucun ouvrage coché"}</b>${n?`<small>${esc(names.slice(0,3).join(" · "))}${names.length>3?" …":""}</small>`:""}</span>
+   ${n?'<button type="button" class="linkbtn" data-b5clr>Tout décocher</button>':""}<span class="sp"></span>
+   <label class="b5-at">Ajouter <select id="b5-at"><option value="">à la fin du devis</option><option value="@auto"${B.at==="@auto"?" selected":""}>sous le titre de leur famille</option>${T.map(([v,l])=>`<option value="${v}"${B.at===v?" selected":""}>sous ${esc(l)}</option>`).join("")}</select></label>
+   <button type="button" class="btn ghost" data-b5x>Annuler</button><button type="button" class="btn pri" data-b5add${n?"":" disabled"}>${n?`Ajouter ${n} ouvrage${n>1?"s":""} au devis`:"Ajouter au devis"}</button>`}
+function b5Open(){if(!S.dvDraft||isFa())return;const B=S.b5;B.sel=new Set();B.q="";B.pv=null;if(B.at===undefined)B.at="";
+  if(!B.node&&!B.open.size){const fm=[...b5Tree().keys()].sort(b5Ord)[0];}
+  b5Close();const w=document.createElement("div");w.id="b5";w.innerHTML=`<div class="b5-scrim" data-b5x></div><div class="b5-dlg" role="dialog" aria-modal="true" aria-labelledby="b5-t">
+   <div class="b5-h"><h2 id="b5-t">Bibliothèque</h2><input type="search" id="b5-q" placeholder="Rechercher dans toute la bibliothèque : faîtage, oméga 13, zinc…" autocomplete="off" aria-label="Rechercher un ouvrage"><button type="button" class="btn ghost" data-b5new>+ Nouvel ouvrage</button><button type="button" class="btn ghost b5-xb" data-b5x aria-label="Fermer">✕</button></div>
+   <div class="b5-b"><nav class="b5-nav" id="b5-nav" aria-label="Familles d'ouvrages">${b5NavHtml()}</nav><section class="b5-list" id="b5-list">${b5ListHtml()}</section><aside class="b5-pv" id="b5-pv">${b5PvHtml()}</aside></div>
+   <div class="b5-f" id="b5-f">${b5FootHtml()}</div></div>`;
+  document.body.appendChild(w);document.body.classList.add("b5-on");const q=w.querySelector("#b5-q");setTimeout(()=>q.focus(),30);
+  q.addEventListener("input",()=>{B.q=q.value;b5Refresh(true)});
+  w.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();b5Close()}});
+  w.addEventListener("mouseover",e=>{const r=e.target.closest("[data-b5i]");if(r&&B.pv!==r.dataset.b5i){B.pv=r.dataset.b5i;w.querySelectorAll(".b5-it.pv").forEach(x=>x.classList.remove("pv"));r.classList.add("pv");document.getElementById("b5-pv").innerHTML=b5PvHtml()}});
+  w.addEventListener("change",e=>{const t=e.target;
+    if(t.matches("[data-b5c]")){t.checked?B.sel.add(t.dataset.b5c):B.sel.delete(t.dataset.b5c);t.closest(".b5-it").classList.toggle("sel",t.checked);document.getElementById("b5-f").innerHTML=b5FootHtml();return}
+    if(t.matches("[data-b5all]")){b5Hits().forEach(([id])=>t.checked?B.sel.add(id):B.sel.delete(id));b5Refresh(false);return}
+    if(t.id==="b5-at"){B.at=t.value}});
+  w.addEventListener("click",e=>{const t=e.target;
+    if(t.closest("[data-b5x]")){b5Close();return}
+    const tg=t.closest("[data-b5t]");if(tg){e.preventDefault();const k=tg.dataset.b5t;B.open.has(k)?B.open.delete(k):B.open.add(k);document.getElementById("b5-nav").innerHTML=b5NavHtml();return}
+    const nd=t.closest("[data-b5n]");if(nd){B.node=nd.dataset.b5n;B.q="";q.value="";if(B.node&&!B.node.startsWith("@"))B.open.add(B.node);b5Refresh(true);return}
+    if(t.closest("[data-b5clr]")){B.sel.clear();b5Refresh(false);return}
+    const fv=t.closest("[data-b5fav]");if(fv){const s=dvbFav(),id=fv.dataset.b5fav;s.has(id)?s.delete(id):s.add(id);saveCfg(Object.assign({},S.cfg,{favOuv:[...s]}));S.cfg.favOuv=[...s];document.getElementById("b5-pv").innerHTML=b5PvHtml();document.getElementById("b5-nav").innerHTML=b5NavHtml();return}
+    const ed=t.closest("[data-b5edit]");if(ed){b5Close();if(typeof ouvOpen==="function")ouvOpen(ed.dataset.b5edit);return}
+    if(t.closest("[data-b5new]")){b5Close();if(typeof ouvOpen==="function")ouvOpen(null);return}
+    if(t.closest("[data-b5add]")){b5Add();return}})}
+function b5Refresh(nav){if(!document.getElementById("b5"))return;if(nav)document.getElementById("b5-nav").innerHTML=b5NavHtml();document.getElementById("b5-list").innerHTML=b5ListHtml();document.getElementById("b5-f").innerHTML=b5FootHtml()}
+function b5Close(){const w=document.getElementById("b5");if(w)w.remove();document.body.classList.remove("b5-on")}
+function b5Add(){const B=S.b5,L=S.dvDraft.lignes=S.dvDraft.lignes||[];const ids=[...B.sel].filter(id=>S.ouv.has(id));if(!ids.length)return;
+  if(B.at==="@auto"){S.dvBib.sel=new Set(ids);S.dvBib.grp=true;b5Close();ids.forEach(id=>{try{dvbRecAdd(id)}catch(_){}});dvBibAdd();return}
+  const news=ids.map(id=>{try{dvbRecAdd(id)}catch(_){}return dvMkOuvLine(id)}).filter(Boolean);let at=L.length;
+  if(B.at!==""){const gi=+B.at,g=L[gi];if(g&&g.t==="g"){const lv=g.lvl||1;at=gi+1;while(at<L.length&&!(L[at].t==="g"&&(L[at].lvl||1)<=lv))at++}}
+  L.splice(at,0,...news);b5Close();dvMark();dvLines();dvOut();
+  const i=L.indexOf(news[0]);news.forEach(l=>{const x=document.querySelector(`#dv-lines [data-ri="${L.indexOf(l)}"]`);if(x){x.classList.add("dv-new");setTimeout(()=>x.classList.remove("dv-new"),2200)}});
+  const r=document.querySelector(`#dv-lines [data-ri="${i}"]`);if(r){r.scrollIntoView({block:"center",behavior:"smooth"});const qq=r.querySelector('[data-lk="q"]');if(qq)setTimeout(()=>{qq.focus();if(qq.select)qq.select()},350)}
+  toast(`${news.length} ouvrage${news.length>1?"s":""} ajouté${news.length>1?"s":""} · saisissez les quantités`)}
+/* Le bouton Bibliothèque ouvre la grande fenêtre ; plus de panneau à droite */
+window.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-dvx="bib"],[data-dvbib]')&&S.dvDraft&&!isFa()){e.preventDefault();e.stopImmediatePropagation();S.dvxBib=false;try{dvbRender()}catch(_){}b5Open()}},true);
+
+/* --- Devis pleine largeur : le récapitulatif se replie, les totaux passent sous le tableau --- */
+S.b5Rc=(()=>{try{return localStorage.getItem("pilotage.dvRecap")==="1"}catch(_){return false}})();
+function b5Full(){const f=document.getElementById("dv-form");if(!f||!f.classList.contains("dvx"))return;const on=!isFa()&&!S.b5Rc;f.classList.toggle("b5-full",on);
+  const hb=document.querySelector('[data-dvx="bib"]');if(hb&&!isFa()&&!document.querySelector("[data-b5rc]"))hb.insertAdjacentHTML("beforebegin",`<button type="button" class="btn" data-b5rc aria-pressed="${!!S.b5Rc}">Récapitulatif</button>`);
+  const rb=document.querySelector("[data-b5rc]");if(rb)rb.setAttribute("aria-pressed",!!S.b5Rc)}
+(function(){const _b=dvbBar;dvbBar=function(){const f=document.getElementById("dv-form");if(f&&f.classList.contains("b5-full")&&!f.classList.contains("dvx-bibon")){f.classList.add("dvx-bibon");try{_b.apply(this,arguments)}finally{f.classList.remove("dvx-bibon")}return}return _b.apply(this,arguments)}})();
+(function(){const _o=dvOut;dvOut=function(){const r=_o.apply(this,arguments);try{b5Full();dvbBar()}catch(e){console.warn(e)}return r}})();
+window.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest("[data-b5rc]"))return;e.preventDefault();e.stopImmediatePropagation();S.b5Rc=!S.b5Rc;try{localStorage.setItem("pilotage.dvRecap",S.b5Rc?"1":"0")}catch(_){}b5Full();dvbBar()},true);
+(function(){const _p=dvzPaint;dvzPaint=function(){const r=_p.apply(this,arguments);try{b5Full();dvbBar()}catch(e){console.warn(e)}return r}})();
+
+/*@@/bib5*/
 boot();
 })();
 </script>
