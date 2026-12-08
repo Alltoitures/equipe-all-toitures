@@ -5460,7 +5460,7 @@ async function dvPdfBuild(d,scale,q){let J,H;try{[J,H]=await Promise.all([etLoad
     for(let i=0;i<pages.length;i++){const cv=await H(pages[i],{scale,backgroundColor:"#ffffff",useCORS:true,logging:false});if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",q),"JPEG",0,0,210,297)}
     const nm=`${d.num||"Brouillon"}_${(d.client&&d.client.nom||"Client").replace(/^(M\.|Mme|MME|MR|Mr|M)\s+/,"")}`;return{pdf,name:(d.kind==="facture"?(d.type==="avoir"?"Avoir_":"Facture_"):"Devis_")+nm}}finally{host.remove()}}
 async function dvPdf(){const d=S.dvDraft;if(!d)return;toast("Préparation du PDF…");
-  try{const{pdf,name}=await dvPdfBuild(d,2,0.92);await etSavePdf({d:pdf},name)}catch(err){console.error(err);toast(err&&err.msg||"Création du PDF impossible, réessayez.");return}
+  try{const{pdf,name}=await dvPdfBuild(d,3,0.95);await etSavePdf({d:pdf},name)}catch(err){console.error(err);toast(err&&err.msg||"Création du PDF impossible, réessayez.");return}
   if(d.num&&d.dossierId)odSave(true)}
 /* ---------- Enregistrement OneDrive (dossier de visite) ---------- */
 async function odMcp(){if(S.entMcp===undefined){try{S.entMcp=window.claude&&window.claude.use?await window.claude.use("mcp"):null}catch(_){S.entMcp=null}}return S.entMcp}
