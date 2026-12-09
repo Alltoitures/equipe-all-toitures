@@ -1520,6 +1520,8 @@ body.b5-on{overflow:hidden}
 .qt-2{background:#E6F4FB;color:#0A5C96;font-weight:800}
 .qt-d{cursor:pointer}.qt-d:hover{text-decoration:underline}
 .qt-m{grid-template-columns:minmax(0,1fr) 70px 110px 100px 120px 190px}
+.qt-mh{grid-template-columns:minmax(0,1fr) 60px 110px 110px 150px 100px 190px}
+.qt-1.qt-mh{text-transform:none;letter-spacing:0}
 .qt-1.qt-m{text-transform:none;letter-spacing:0}
 .qt-1 .btn{background:#fff;color:#0F2433}
 .qt-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -11360,7 +11362,7 @@ ouvSave=async function(){const D=S.drawer;if(D&&D.o){try{ouvRead();const k=ouvCa
 /* ===== Quantitatif annuel ===== */
 if(!S.qtTab)S.qtTab="ouv";
 function vQuant(){const all=obSigned(),exs=[curEx-2,curEx-1,curEx];const sel=S.qtEx??curEx;
-  const tabs=`<div class="qt-seg" role="tablist"><button type="button" data-qttab="ouv" class="${S.qtTab==="ouv"?"on":""}">Ouvrages vendus</button><button type="button" data-qttab="mat" class="${S.qtTab==="mat"?"on":""}">Matériaux à acheter</button></div>`;
+  const tabs=`<div class="qt-seg" role="tablist"><button type="button" data-qttab="ouv" class="${S.qtTab==="ouv"?"on":""}">Ouvrages vendus</button><button type="button" data-qttab="mat" class="${S.qtTab==="mat"?"on":""}">Matériaux (volumes)</button></div>`;
   const exSel=`<select id="qt-ex" aria-label="Exercice">${[...new Set([...exs,...all.map(x=>x.ex)])].sort((a,b)=>b-a).map(e=>`<option value="${e}"${e===sel?" selected":""}>Exercice ${exLabel(e)}${e===curEx?" (en cours)":""}</option>`).join("")}</select>`;
   const cur=all.filter(x=>x.ex===sel),nDv=new Set(cur.map(x=>x.did)).size,free=cur.filter(x=>!x.id||!S.ouv.has(x.id)).length;
   let body="";
@@ -11379,13 +11381,16 @@ function vQuant(){const all=obSigned(),exs=[curEx-2,curEx-1,curEx];const sel=S.q
         rows+=L.map((id,n)=>{const o=S.ouv.get(id),r=by.get(id);return`<div class="qt-r"><span class="mu">${String(n+1).padStart(2,"0")}</span><span class="qt-d" data-qtouv="${esc(id)}">${esc(o.nom)}</span><span class="c">${esc(oeU(o.u))}</span><span class="r mu">${qf(r.q[sel-2])}</span><span class="r mu">${qf(r.q[sel-1])}</span><span class="r"><b>${qf(r.q[sel])}</b> ${ev(r.q[sel]||0,r.q[sel-1]||0)}</span><span class="r">${r.dv.size||"—"}</span><span class="r">${r.ca?eur2(r.ca):"—"}</span></div>`}).join("")})});
     const caT=[...by.values()].reduce((a,r)=>a+r.ca,0);body=`<div class="qt-kp"><div><span>Devis signés sur l'exercice</span><b>${nDv}</b><small>exercice ${exLabel(sel)}</small></div><div><span>CA des ouvrages de la bibliothèque</span><b>${eur2(caT)} HT</b><small>${ids.filter(id=>by.get(id).q[sel]).length} ouvrages différents</small></div></div><div class="qt-tbl"><div class="qt-r qt-h"><span>N°</span><span>Ouvrage</span><span class="c">Unité</span><span class="r">${exLabel(sel-2)}</span><span class="r">${exLabel(sel-1)}</span><span class="r">${exLabel(sel)}</span><span class="r">Devis</span><span class="r">CA HT</span></div>${rows||`<div class="empty" style="margin:14px">Aucun ouvrage de la bibliothèque dans les devis signés de ces trois exercices.</div>`}</div>`;
   }else{
-    const A=new Map();let tot=0;
-    cur.forEach(x=>{const comp=(x.l.s&&x.l.s.comp)||(x.id&&S.ouv.get(x.id)&&S.ouv.get(x.id).comp)||[];comp.forEach(c=>{const p=ouvPx(c);const key=c.bib||("lib:"+(c.lib||""));if(!A.has(key))A.set(key,{des:p.des||c.lib||"",u:p.u||c.u||"",f:p.f||"",v:p.v,q:0});const a=A.get(key);a.q+=num(c.q)*x.q})});
-    const G=new Map();A.forEach(a=>{a.m=a.v!=null?a.q*a.v:0;tot+=a.m;const f=a.f||"Sans fournisseur";if(!G.has(f))G.set(f,[]);G.get(f).push(a)});
-    const gs=[...G.entries()].map(([f,L])=>({f,L:L.sort((a,b)=>b.m-a.m),m:L.reduce((s,a)=>s+a.m,0)})).sort((a,b)=>b.m-a.m);
-    const fl=f=>typeof bibFLbl==="function"?bibFLbl(f):f;
-    body=`<div class="qt-kp"><div><span>Achats estimés</span><b>${eur2(tot)} HT</b><small>d'après ${nDv} devis signé${nDv>1?"s":""}</small></div>${sel===curEx?(()=>{const d0=new Date(curEx+"-07-01"),el=Math.max(1,(new Date(TODAY)-d0)/864e5);return`<div><span>Projection au 30 juin</span><b>≈ ${eur(tot*365/el)} HT</b><small>au rythme actuel</small></div>`})():""}${gs[0]?`<div><span>Premier fournisseur</span><b>${esc(fl(gs[0].f))} · ${tot?Math.round(gs[0].m/tot*100):0} %</b><small>levier pour un tarif annuel</small></div>`:""}</div>
-     <div class="qt-tbl">${gs.map(g=>`<div class="qt-r qt-m qt-1"><span>${esc(fl(g.f))}</span><span></span><span></span><span></span><span class="r">${eur2(g.m)}</span><span class="r">${g.f!=="Sans fournisseur"?`<button type="button" class="btn sm" data-qtask="${esc(g.f)}">Demander un prix annuel</button>`:""}</span></div>`+g.L.map(a=>`<div class="qt-r qt-m"><span>${esc(a.des)}</span><span class="c">${esc(a.u)}</span><span class="r"><b>${nf(a.q,a.q<10?2:0)}</b></span><span class="r">${a.v==null?"—":eur2(a.v)}</span><span class="r">${a.v==null?"—":eur2(a.m)}</span><span></span></div>`).join("")).join("")||`<div class="empty" style="margin:14px">Aucun devis signé sur cet exercice.</div>`}</div>`;
+    const E=[sel-2,sel-1,sel],A=new Map(),tot={};E.forEach(e=>tot[e]=0);
+    all.forEach(x=>{if(!E.includes(x.ex))return;const comp=(x.l.s&&x.l.s.comp)||(x.id&&S.ouv.get(x.id)&&S.ouv.get(x.id).comp)||[];comp.forEach(c=>{const p=ouvPx(c);const key=c.bib||("lib:"+(c.lib||""));if(!A.has(key))A.set(key,{des:p.des||c.lib||"",u:p.u||c.u||"",f:p.f||"",v:p.v,q:{}});const a=A.get(key);a.q[x.ex]=(a.q[x.ex]||0)+num(c.q)*x.q})});
+    const G=new Map();A.forEach(a=>{E.forEach(e=>{tot[e]+=(a.q[e]||0)*(a.v||0)});const f=a.f||"Sans fournisseur";if(!G.has(f))G.set(f,[]);G.get(f).push(a)});
+    const m=(L,e)=>L.reduce((s,a)=>s+(a.q[e]||0)*(a.v||0),0);
+    const gs=[...G.entries()].map(([f,L])=>({f,L:L.sort((a,b)=>((b.q[sel-1]||0)+(b.q[sel]||0))*(b.v||0)-((a.q[sel-1]||0)+(a.q[sel]||0))*(a.v||0)),m:m(L,sel-1)+m(L,sel)})).sort((a,b)=>b.m-a.m);
+    const fl=f=>typeof bibFLbl==="function"?bibFLbl(f):f,qf=(v,u)=>v?nf(v,v<10?1:0):"—";
+    const ev=(a,b)=>!b||!a?"":`<em class="${a>=b?"up":"dn"}">${a>=b?"+":"−"} ${Math.abs(Math.round((a/b-1)*100))} %</em>`;
+    body=`<div class="qt-kp">${E.map(e=>`<div><span>Achats matériaux ${exLabel(e)}${e===curEx?" (en cours)":""}</span><b>${eur(tot[e])} HT</b><small>${e===curEx?"depuis le 1er juillet":"exercice complet"} · au prix actuel</small></div>`).join("")}</div>
+     <div class="qt-tbl"><div class="qt-r qt-mh qt-h"><span>Article</span><span class="c">Unité</span><span class="r">${exLabel(sel-2)}</span><span class="r">${exLabel(sel-1)}</span><span class="r">${exLabel(sel)}</span><span class="r">Prix actuel</span><span></span></div>
+     ${gs.map(g=>`<div class="qt-r qt-mh qt-1"><span>${esc(fl(g.f))}</span><span></span><span class="r">${eur(m(g.L,sel-2))}</span><span class="r">${eur(m(g.L,sel-1))}</span><span class="r">${eur(m(g.L,sel))}</span><span></span><span class="r">${g.f!=="Sans fournisseur"?`<button type="button" class="btn sm" data-qtask="${esc(g.f)}">Demander un prix annuel</button>`:""}</span></div>`+g.L.map(a=>`<div class="qt-r qt-mh"><span>${esc(a.des)}</span><span class="c">${esc(a.u)}</span><span class="r mu">${qf(a.q[sel-2])}</span><span class="r">${qf(a.q[sel-1])}</span><span class="r"><b>${qf(a.q[sel])}</b> ${ev(a.q[sel]||0,a.q[sel-1]||0)}</span><span class="r">${a.v==null?"—":eur2(a.v)}</span><span></span></div>`).join("")).join("")||`<div class="empty" style="margin:14px">Aucun devis signé sur ces exercices.</div>`}</div>`;
   }
   main.innerHTML=`<div class="qt"><div class="qt-top"><div><h1>Quantitatif annuel</h1><p class="hd-sub">Quantités des devis signés, par exercice (1er juillet → 30 juin). Un devis compte dès qu'il passe « Signé ».</p></div><div class="qt-act">${exSel}</div></div>
    ${tabs}${body}
@@ -11396,11 +11401,11 @@ document.addEventListener("click",e=>{if(S.view!=="quantitatif")return;const t=e
   if(b=t.closest("[data-qtouv]")){ouvOpen(b.dataset.qtouv);return}
   if(b=t.closest("[data-qtask]")){const f=b.dataset.qtask;qtAsk(f,b);return}});
 document.addEventListener("change",e=>{if(e.target.id==="qt-ex"){S.qtEx=+e.target.value;vQuant()}});
-async function qtAsk(f,btn){const sel=S.qtEx??curEx,cur=obSigned().filter(x=>x.ex===sel),A=new Map();
-  cur.forEach(x=>{const comp=(x.l.s&&x.l.s.comp)||(x.id&&S.ouv.get(x.id)&&S.ouv.get(x.id).comp)||[];comp.forEach(c=>{const p=ouvPx(c);if((p.f||"")!==f)return;const k=c.bib||c.lib;if(!A.has(k))A.set(k,{des:p.des||c.lib,u:p.u||c.u||"",ref:p.a&&p.a.ref,q:0});A.get(k).q+=num(c.q)*x.q})});
-  const d0=new Date(sel+"-07-01"),el=Math.max(1,(new Date(TODAY)-d0)/864e5),k=sel===curEx?365/el:1;
+async function qtAsk(f,btn){const sel=S.qtEx??curEx,all=obSigned(),A=new Map();
+  all.forEach(x=>{if(x.ex!==curEx&&x.ex!==curEx-1)return;const comp=(x.l.s&&x.l.s.comp)||(x.id&&S.ouv.get(x.id)&&S.ouv.get(x.id).comp)||[];comp.forEach(c=>{const p=ouvPx(c);if((p.f||"")!==f)return;const k=c.bib||c.lib;if(!A.has(k))A.set(k,{des:p.des||c.lib,u:p.u||c.u||"",ref:p.a&&p.a.ref,n1:0,n:0});const a=A.get(k);if(x.ex===curEx)a.n+=num(c.q)*x.q;else a.n1+=num(c.q)*x.q})});
+  A.forEach(a=>{a.q=Math.max(a.n1,a.n)});
   const to=((S.cfg.fournMail||{})[f]||"").trim();
-  const html=`<p>Bonjour,</p><p>Nous préparons nos volumes d'achat pour l'exercice ${exLabel(curEx)} (1er juillet – 30 juin). Pourriez-vous nous faire une proposition de tarif annuel sur les articles suivants, aux volumes estimés ci-dessous :</p><ul>${[...A.values()].sort((a,b)=>b.q-a.q).map(a=>`<li><b>${hx(a.des)}</b>${a.ref?" — réf. "+hx(a.ref):""} : environ ${nf(Math.ceil(a.q*k),0)} ${hx((a.u||"").toLowerCase())}</li>`).join("")}</ul><p>Merci d'avance.</p>`+FA_SIG;
+  const html=`<p>Bonjour,</p><p>Nous préparons nos achats de l'année (exercice du 1er juillet au 30 juin). Pourriez-vous nous faire une proposition de tarif annuel sur les articles suivants ? Les volumes indiqués correspondent à ce que nous avons posé sur l'exercice précédent :</p><ul>${[...A.values()].sort((a,b)=>b.q-a.q).map(a=>`<li><b>${hx(a.des)}</b>${a.ref?" — réf. "+hx(a.ref):""} : environ ${nf(Math.ceil(a.q),0)} ${hx((a.u||"").toLowerCase())}</li>`).join("")}</ul><p>Merci d'avance.</p>`+FA_SIG;
   btn.disabled=true;btn.textContent="Préparation…";
   try{await olDraft(to||null,"Demande de tarif annuel – volumes "+exLabel(curEx),html);toast(`Brouillon prêt dans Outlook${to?" pour "+to:" (ajoutez l'adresse de "+(typeof bibFLbl==="function"?bibFLbl(f):f)+")"}`)}catch(e){toast(e&&e.msg||"Brouillon impossible")}
   finally{btn.disabled=false;btn.textContent="Demander un prix annuel"}}
